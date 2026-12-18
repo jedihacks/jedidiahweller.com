@@ -71,7 +71,12 @@ After DNS propagation:
 
 ## Form operations
 
-The contact form currently opens a prepared email to `hello@openforge.io` so
-messages are not silently dropped. The `/api/inquiry` route is an explicit
-integration seam and returns `501` until an approved transactional-email or CRM
-provider is configured.
+Visitors submit the form to `/api/inquiry/`. The site returns a reference number
+after saving the message to D1. Sign in at [the owner inbox](https://jedidiahweller.com/admin/)
+to check submissions and notification status.
+
+A private Google Apps Script checks for queued messages every ten minutes and
+emails each full submission to its owner. Reply-To uses the visitor’s address.
+If a notification is missing, check the inbox first, then review the
+script’s execution history and [notification setup](../README.md#contact-notifications).
+Keep recipient addresses, credentials and form contents out of public issue reports.

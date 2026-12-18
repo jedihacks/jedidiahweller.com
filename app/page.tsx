@@ -1,280 +1,257 @@
 import Link from "next/link";
+import { Portrait } from "@/components/site/portrait";
 import {
-  ButtonLink,
   Container,
-  SectionHeading,
+  ButtonLink,
+  Heading,
+  Logos,
   VideoEmbed,
+  SpeakerLogos,
+  Cta,
 } from "@/components/site";
-import { jsonLd, pageMetadata } from "@/lib/seo";
+import { ProjectGrid, CompanyList } from "@/components/site/projects";
+import { portfolio } from "@/lib/projects";
 import {
-  homeContent,
-  personalityNumbers,
-  speakingTopics,
-  testimonials,
+  services,
+  calculator,
+  drexel,
+  fractionalProfile,
 } from "@/lib/site-content";
+import { pageMetadata } from "@/lib/seo";
+import { stories } from "@/lib/stories";
 
 export const metadata = pageMetadata(
-  homeContent.seo.title,
-  homeContent.seo.description,
-  homeContent.route,
+  "Jedidiah Weller | Fractional CTO & AI Consultant | Philadelphia",
+  "Philadelphia-based fractional CTO and technology founder helping companies build software products, lead engineering teams and automate workflows with AI.",
+  "/",
 );
 
-export default function HomePage() {
-  const faq = homeContent.faqs;
+const impact = [
+  ["20M", "+", "Users served across products"],
+  ["~80", "%", "Internal workflows automated"],
+  ["12,000", "+", "Learners on Startup Wars"],
+  ["12", " Years", "Leading software teams"],
+];
+const quotes = [
+  [
+    "Jedi & team delivered high-caliber products that adhered to strict healthcare compliance requirements. Three years later, the work they did remains functional and in-use.",
+    "Chris Betz",
+    "CTO, New Ocean Health Solutions",
+  ],
+  [
+    "OpenForge was a fantastic mobile-first development partner for Panorama Education. Their contributions in Design as well as Engineering were stellar, and the level of communication and ability to flex into staff-augmentation as well as managed-project models really stand out.",
+    "Marc Siegel",
+    "Head of Strategic Projects, Panorama Education",
+  ],
+];
+
+export default function Home() {
   return (
     <main id="main-content">
-      <section className="relative overflow-hidden bg-charcoal py-18 text-white sm:py-24">
-        <div className="rule-grid absolute inset-0 opacity-50" />
-        <Container className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[.2em] text-orange">
-              Jedidiah Weller · Founder & Software Guru
-            </p>
-            <h1 className="mt-4 max-w-3xl text-5xl font-black leading-[.94] tracking-[-.065em] sm:text-7xl">
-              <span className="sr-only">Jedidiah Weller: </span>
+      <section className="hero dark">
+        <Container className="hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow">Jedidiah Weller</p>
+            <h1>
               Founder.
               <br />
-              Speaker.
+              <span>Fractional CTO.</span>
               <br />
-              <span className="text-orange">Maker.</span>
+              Product Builder.
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-white/75">
-              {homeContent.intro}
+            <p className="hero-deck">
+              I’m a Philadelphia-based technology founder and fractional CTO. I
+              help companies build software products, lead engineering teams and
+              automate work with AI.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/contact/">Book an engagement</ButtonLink>
-              <ButtonLink href="/about/" secondary>
-                Meet Jedi
+            <div className="actions">
+              <ButtonLink href="/fractional-cto/">Work With Me</ButtonLink>
+              <ButtonLink href="/work/" secondary>
+                Explore My Work
               </ButtonLink>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute -inset-4 rounded-[2rem] border border-orange/50" />
-            <img
-              src="/media/jedi-hero.webp"
-              width="593"
-              height="570"
-              alt="Jedidiah Weller smiling in a hoodie"
-              className="relative w-full"
-            />
-          </div>
+          <Portrait />
         </Container>
       </section>
-
-      <section className="border-b border-ink/10 bg-cream py-10">
+      <section className="impact" aria-label="Business impact">
         <Container>
-          <p className="text-center text-sm font-bold uppercase tracking-[.16em] text-ink/65">
-            Featured speaker references
-          </p>
-          <img
-            src="/media/featured-in-logos.webp"
-            width="921"
-            height="60"
-            alt="DeveloperWeek, CEO, ProductWorld, MAXCBA, and Driven by Dreams"
-            className="mx-auto mt-5 w-full max-w-4xl"
-          />
-        </Container>
-      </section>
-
-      <section className="py-20 sm:py-28">
-        <Container className="grid gap-12 lg:grid-cols-[1.05fr_.95fr]">
-          <SectionHeading
-            eyebrow="The work"
-            title="Product strategy grounded in making."
-          >
-            <p>
-              Jedi works across mobile applications, product design, and rapid
-              prototyping. Explore the ventures associated with this work for
-              current details.
-            </p>
-            <p className="mt-4">
-              The throughline is practical: make better product decisions, turn
-              uncertain ideas into something real, and help people learn by
-              doing.
-            </p>
-            <ButtonLink href="/ventures/" secondary>
-              Explore the ventures
-            </ButtonLink>
-          </SectionHeading>
-          <aside className="rounded-2xl bg-teal p-8 text-white sm:p-10">
-            <p className="text-sm font-bold uppercase tracking-[.16em] text-white/75">
-              On the work
-            </p>
-            <p className="mt-5 text-3xl font-black leading-tight tracking-[-.045em]">
-              A stage-ready perspective on the choices behind useful products.
-            </p>
-            <Link
-              className="mt-8 inline-block font-bold underline"
-              href="/speaking/"
-            >
-              Speaking topics and engagement details →
-            </Link>
-          </aside>
-        </Container>
-      </section>
-
-      <section className="bg-cream py-20 sm:py-28">
-        <Container>
-          <SectionHeading eyebrow="Speaking" title="Ideas built for the room." />
-          <ul className="mt-10 grid gap-4 md:grid-cols-2">
-            {speakingTopics.map((topic, index) => (
-              <li
-                key={topic}
-                className="flex gap-4 rounded-xl bg-white p-6 shadow-sm"
-              >
-                <span className="text-xl font-black text-orange">
-                  0{index + 1}
-                </span>
-                <p className="font-bold leading-6">{topic}</p>
-              </li>
+          <dl>
+            {impact.map(([n, unit, label]) => (
+              <div key={n}>
+                <dt>{label}</dt>
+                <dd>
+                  {n}
+                  <span>{unit}</span>
+                </dd>
+              </div>
             ))}
-          </ul>
-          <ButtonLink href="/speaking/">Explore speaking</ButtonLink>
+          </dl>
         </Container>
       </section>
-
-      <section className="py-20 sm:py-28">
-        <Container className="grid gap-10 lg:grid-cols-2 lg:items-center">
+      <Logos />
+      <section className="band paper">
+        <Container className="split top">
           <div>
-            <SectionHeading
-              eyebrow="On stage"
-              title="A conversation about making and momentum."
-            >
-              <p>
-                Watch a featured video, then get in touch about a technology or
-                entrepreneurship engagement.
-              </p>
-            </SectionHeading>
-            <ButtonLink href="/contact/">Start an inquiry</ButtonLink>
+            <Heading label="Work with me">How I can help</Heading>
+            <p className="lead">
+              Over the past 12 years, I’ve built three technology businesses. I
+              work directly with founders and their teams on the decisions I
+              face in my own companies.
+            </p>
           </div>
-          <VideoEmbed title="Jedidiah Weller video" />
+          <div className="service-list">
+            {services.map((s) => (
+              <Link key={s.href} href={s.href}>
+                <h3>{s.name}</h3>
+                <p>{s.text}</p>
+              </Link>
+            ))}
+          </div>
         </Container>
       </section>
-
-      <section className="bg-cream py-20 sm:py-28">
+      <section className="band dark feature">
+        <Container className="split">
+          <div>
+            <Heading label="AI in practice">
+              How we automated nearly 80% of our internal workflows
+            </Heading>
+            <p>
+              Our QA specialists and marketers now ship code. Here’s where we
+              use AI across three companies and where a person still makes the
+              call.
+            </p>
+            <div className="actions">
+              <ButtonLink href="/ai-automation/">See the workflows</ButtonLink>
+            </div>
+          </div>
+          <Link className="calculator-art" href={calculator}>
+            <span>Interactive tool</span>
+            <h3>
+              What does AI cost
+              <br />
+              your business?
+            </h3>
+            <svg viewBox="0 0 380 115" aria-hidden="true">
+              <path
+                d="M0 20h380M0 50h380M0 80h380M0 110h380"
+                stroke="#fff"
+                opacity=".22"
+              />
+              <path d="M0 106L380 4" stroke="#ff904e" strokeWidth="4" />
+              <path d="M0 61L380 20" stroke="white" strokeWidth="3" />
+              <path
+                d="M0 95L380 35"
+                stroke="#85d8cd"
+                strokeWidth="3"
+                strokeDasharray="8 5"
+              />
+            </svg>
+            <strong>Open the AI cost calculator</strong>
+          </Link>
+        </Container>
+      </section>
+      <section className="band">
         <Container>
-          <SectionHeading
-            eyebrow="What collaborators say"
-            title="Direct, practical, and human."
-          />
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {testimonials.map((testimonial) => (
-              <figure
-                className="rounded-2xl bg-white p-7 shadow-sm sm:p-9"
-                key={testimonial.name}
-              >
-                <div className="flex items-center gap-4">
-                  <img
-                    src={
-                      testimonial.name.includes("Colleen")
-                        ? "/media/testimonial-colleen-robb.webp"
-                        : "/media/testimonial-brendan-walsh.webp"
-                    }
-                    alt={testimonial.name}
-                    width="171"
-                    height="171"
-                    loading="lazy"
-                    className="size-16 rounded-full object-cover"
-                  />
-                  <figcaption>
-                    <strong className="block text-ink">
-                      {testimonial.name}
-                    </strong>
-                    <span className="text-sm text-ink/65">
-                      {testimonial.role}
-                    </span>
-                  </figcaption>
-                </div>
-                <blockquote className="mt-6 text-lg leading-8 text-ink/75">
-                  “{testimonial.quote}”
-                </blockquote>
+          <div className="row">
+            <Heading label="Portfolio">Featured projects</Heading>
+            <Link href="/work/" className="text-link">
+              Explore all six projects
+            </Link>
+          </div>
+          <ProjectGrid items={portfolio.slice(0, 3)} />
+        </Container>
+      </section>
+      <section className="band paper">
+        <Container>
+          <Heading label="Ventures">My companies</Heading>
+          <CompanyList />
+        </Container>
+      </section>
+      <section className="band">
+        <Container>
+          <Heading label="Client perspectives">Working with my team</Heading>
+          <div className="quotes">
+            {quotes.map(([q, n, t]) => (
+              <figure key={n}>
+                <blockquote>“{q}”</blockquote>
+                <figcaption>
+                  <strong>{n}</strong>
+                  {t}
+                </figcaption>
               </figure>
             ))}
           </div>
+          <a className="text-link" href={fractionalProfile}>
+            More testimonials on Go Fractional
+          </a>
         </Container>
       </section>
-
-      <section className="border-t border-ink/10 bg-cream py-16">
-        <Container className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div><p className="blog-kicker">LATEST FIELD NOTE · AI ECONOMICS</p><h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">What does a useful AI result actually cost?</h2><p className="mt-4 max-w-2xl leading-7 text-ink/75">Compare APIs, rented GPUs, and local hardware. Read the essay, change the assumptions, and calculate the break-even point for your own setup.</p></div>
-          <ButtonLink href="/blog/ai-llm-cost-comparison/">Read & run the numbers</ButtonLink>
-        </Container>
-      </section>
-
-      <section className="bg-charcoal py-20 text-white">
+      <section className="band paper">
         <Container>
-          <p className="text-sm font-bold uppercase tracking-[.16em] text-orange">
-            A little human
-          </p>
-          <h2 className="mt-3 text-3xl font-black tracking-[-.045em] text-white sm:text-5xl">
-            The stats behind the stories.
-          </h2>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {personalityNumbers.map(({ value, label }) => (
-              <div
-                key={label}
-                className="rounded-xl border border-white/15 p-5"
-              >
-                <p className="text-3xl font-black text-orange">{value}</p>
-                <p className="mt-1 text-sm text-white/70">{label}</p>
+          <div className="split">
+            <VideoEmbed />
+            <div>
+              <Heading label="Speaking">Stories from the work</Heading>
+              <p className="lead">
+                I speak about running AI products, buying a software company and
+                teaching entrepreneurship through simulation.
+              </p>
+              <div className="actions">
+                <ButtonLink href="/speaking/" secondary>
+                  Explore Speaking
+                </ButtonLink>
               </div>
-            ))}
+            </div>
           </div>
+          <SpeakerLogos />
         </Container>
       </section>
-
-      <section className="py-20 sm:py-28">
+      <section className="band">
         <Container>
-          <SectionHeading
-            eyebrow="Questions"
-            title="About Jedidiah and speaking engagements."
-          />
-          <div className="mt-8 grid gap-4">
-            {faq.map((item) => (
-              <details
-                key={item.question}
-                className="rounded-xl border border-ink/15 p-5"
-              >
-                <summary className="cursor-pointer font-bold">
-                  {item.question}
-                </summary>
-                <p className="mt-3 leading-7 text-ink/75">{item.answer}</p>
-              </details>
+          <div className="row">
+            <Heading label="From the blog">Latest insights</Heading>
+            <Link className="text-link" href="/blog/">
+              All insights
+            </Link>
+          </div>
+          <div className="notes">
+            {stories.slice(0, 3).map((n) => (
+              <Link key={n.slug} href={"/blog/" + n.slug + "/"}>
+                <small>{n.topic}</small>
+                <h3>{n.title}</h3>
+                <p>{n.description}</p>
+              </Link>
             ))}
           </div>
         </Container>
       </section>
-
-      <section className="bg-orange py-18">
-        <Container className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
+      <section className="band paper">
+        <Container className="personal">
+          <img
+            src="/media/jedi-avatar.webp"
+            alt=""
+            loading="lazy"
+            width="96"
+            height="96"
+          />
           <div>
-            <p className="text-sm font-bold uppercase tracking-[.16em] text-charcoal/70">
-              Speaking and collaboration
+            <Heading label="About me">Hey, I’m Jedi.</Heading>
+            <p className="lead">
+              I’m a developer, dog lover and Drexel grad. I’ve been a startup
+              mentor, a hackathon regular and, in 2026, one of{" "}
+              <a className="text-link" href={drexel}>
+                Drexel’s 40 Under 40
+              </a>
+              .
             </p>
-            <h2 className="mt-3 max-w-2xl text-4xl font-black tracking-[-.055em] text-charcoal sm:text-5xl">
-              Bring a builder’s perspective to your next room.
-            </h2>
           </div>
-          <ButtonLink href="/contact/" secondary>
-            Book an engagement
+          <ButtonLink href="/about/" secondary>
+            More About Me
           </ButtonLink>
         </Container>
       </section>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: jsonLd({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((item) => ({
-              "@type": "Question",
-              name: item.question,
-              acceptedAnswer: { "@type": "Answer", text: item.answer },
-            })),
-          }),
-        }}
-      />
+      <Cta />
     </main>
   );
 }

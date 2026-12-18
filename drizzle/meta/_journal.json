@@ -15,6 +15,13 @@
       "when": 1793644758338,
       "tag": "0001_familiar_gertrude_yorkes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797595869438,
+      "tag": "0002_inquiry_notification_queue",
+      "breakpoints": true
     }
   ]
 }

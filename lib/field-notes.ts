@@ -1,4 +1,7 @@
+import { stories } from "./stories";
 export type FieldNote = {
+  topic?: string;
+  published?: string;
   slug: string;
   title: string;
   description: string;
@@ -7,6 +10,7 @@ export type FieldNote = {
   sources: { title: string; href: string }[];
 };
 export const fieldNotes: FieldNote[] = [
+  ...stories,
   {
     slug: "reduce-llm-inference-costs",
     title: "How to reduce LLM inference costs without losing useful output",

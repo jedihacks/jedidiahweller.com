@@ -7,12 +7,19 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Jedidiah Weller | Founder, Speaker, Maker",
+    default: "Jedidiah Weller | Fractional CTO & AI Consultant | Philadelphia",
     template: "%s | Jedidiah Weller",
   },
   description:
-    "Jedidiah Weller is a founder, mobile product strategist, technology and entrepreneurship speaker, and hands-on maker.",
+    "Philadelphia-based fractional CTO, technology founder and AI consultant.",
   applicationName: "Jedidiah Weller",
+  icons: {
+    icon: {
+      url: "/media/jedi-avatar.webp",
+      type: "image/webp",
+      sizes: "192x192",
+    },
+  },
 };
 
 export default function RootLayout({
@@ -25,7 +32,22 @@ export default function RootLayout({
     name: "Jedidiah Weller",
     alternateName: "Jedi Weller",
     url: `${siteUrl}/`,
-    jobTitle: "Founder & Software Guru",
+    jobTitle: ["Founder & CEO", "Fractional CTO"],
+    image: siteUrl + "/media/jedi-headshot.webp",
+    homeLocation: { "@type": "City", name: "Philadelphia, PA" },
+    alumniOf: { "@type": "CollegeOrUniversity", name: "Drexel University" },
+    award: "Drexel Magazine 40 Under 40, Class of 2026",
+    worksFor: {
+      "@type": "Organization",
+      name: "OpenForge",
+      url: "https://openforge.io/",
+    },
+    knowsAbout: [
+      "AI automation",
+      "Product development",
+      "Engineering leadership",
+      "Technical due diligence",
+    ],
     sameAs,
   };
   const website = {

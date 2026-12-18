@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { booking } from "@/lib/site-content";
 import { usePathname } from "next/navigation";
 import {
   analyticsAllowed,
@@ -75,7 +76,8 @@ export function Measurement({
       const link = (e.target as Element)?.closest?.("a");
       if (!link) return;
       const href = link.getAttribute("href") || "";
-      if (href.startsWith("/contact")) trackEvent("contact_click");
+      if (href.startsWith("/contact") || href === booking)
+        trackEvent("contact_click");
       if (href.includes("speaker-kit.pdf")) trackEvent("speaker_kit_download");
     };
     document.addEventListener("click", click);
@@ -98,7 +100,14 @@ export function Measurement({
       stopAnalytics();
     }
   }
-  if (!settings && (choice !== null || enabled !== true)) return null;
+  if (
+    !settings &&
+    (choice !== null ||
+      enabled !== true ||
+      path.startsWith("/admin") ||
+      path.startsWith("/measurement"))
+  )
+    return null;
   return (
     <aside
       data-google-analytics={googleId || undefined}
@@ -106,10 +115,8 @@ export function Measurement({
       aria-label="Analytics preferences"
     >
       <p>
-        <strong>Analytics preferences</strong> Google Analytics and aggregate
-        site counts run by default to help improve the content and tools. You
-        can opt out at any time. Google Analytics uses cookies; calculator
-        values, inquiry fields, and query strings are excluded.
+        Google Analytics cookies and anonymous site counts are on by default.{" "}
+        {!settings && <a href="/measurement/">Privacy preferences</a>}
       </p>
       <div>
         <button type="button" onClick={() => choose("no")}>
@@ -118,7 +125,6 @@ export function Measurement({
         <button type="button" onClick={() => choose("yes")}>
           Keep analytics on{settings && enabled === true ? " · selected" : ""}
         </button>
-        <a href="/measurement/">Details & preferences</a>
       </div>
       {settings && (
         <p role="status">

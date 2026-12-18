@@ -11,9 +11,9 @@ export default function MeasurementPage() {
     <main id="main-content">
       <section className="bg-cream py-20">
         <Container>
-          <p className="blog-kicker">A SMALL, TRANSPARENT FEEDBACK LOOP</p>
+          <p className="blog-kicker">PRIVACY</p>
           <h1 className="mt-4 text-5xl font-black tracking-tight">
-            Measure usefulness. Respect the visitor.
+            Analytics preferences
           </h1>
           <div className="mt-8 max-w-3xl space-y-5 leading-8">
             <p>

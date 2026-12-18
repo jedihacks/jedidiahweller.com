@@ -1,12 +1,224 @@
-import Link from "next/link";
-import { Container } from "./ui";
+"use client";
 
-const navigation = [{ href: "/about/", label: "About" }, { href: "/speaking/", label: "Speaking" }, { href: "/ventures/", label: "Ventures" }, { href: "/blog/", label: "Blog" }, { href: "/contact/", label: "Contact" }];
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  services,
+  booking,
+  linkedIn,
+  fractionalProfile,
+  resume,
+} from "@/lib/site-content";
+import { Container, Calendar } from "./ui";
+
+const navigation = [
+  ["/work/", "Portfolio"],
+  ["/ventures/", "Ventures"],
+  ["/speaking/", "Speaking"],
+  ["/blog/", "Insights"],
+  ["/about/", "About"],
+];
+function Wordmark() {
+  return (
+    <Link href="/" className="wordmark" aria-label="Jedidiah Weller home">
+      JEDI<span>.</span>
+    </Link>
+  );
+}
 
 export function SiteHeader() {
-  return <header className="relative z-30 border-b border-white/10 bg-charcoal text-white"><Container className="flex min-h-18 items-center justify-between gap-4 py-3"><Link href="/" className="text-lg font-black tracking-[-0.04em]" aria-label="Jedidiah Weller home">JEDI<span className="text-orange">.</span></Link><nav aria-label="Primary navigation" className="hidden md:block"><ul className="flex items-center gap-x-5 text-sm font-bold"><li><Link href="/" className="nav-link">Home</Link></li>{navigation.map((item) => <li key={item.href}><Link href={item.href} className="nav-link">{item.label}</Link></li>)}<li><Link href="/contact/" className="rounded-full bg-orange px-4 py-2 text-charcoal transition hover:bg-white">Book an engagement</Link></li></ul></nav><div className="ml-auto flex items-center gap-2 md:hidden"><Link href="/contact/" className="rounded-full bg-orange px-3 py-2 text-sm font-black text-charcoal transition hover:bg-white">Book</Link><details className="relative"><summary className="cursor-pointer list-none rounded-full border border-white/35 px-3 py-2 text-sm font-black focus:outline-none focus-visible:ring-2 focus-visible:ring-orange [&::-webkit-details-marker]:hidden">Menu</summary><nav aria-label="Mobile navigation" className="absolute right-0 top-[calc(100%+0.75rem)] w-60 rounded-xl border border-white/10 bg-charcoal p-3 shadow-2xl"><ul className="space-y-1 text-sm font-bold"><li><Link href="/" className="block rounded-lg px-3 py-3 hover:bg-white/10">Home</Link></li>{navigation.map((item) => <li key={item.href}><Link href={item.href} className="block rounded-lg px-3 py-3 hover:bg-white/10">{item.label}</Link></li>)}</ul></nav></details></div></Container></header>;
+  const [menu, setMenu] = useState(false);
+  const [work, setWork] = useState(false);
+  const path = usePathname();
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const workToggle = useRef<HTMLButtonElement>(null);
+  function close() {
+    setWork(false);
+    setMenu(false);
+  }
+  useEffect(() => {
+    function dismiss(e: Event) {
+      if (!header.current?.contains(e.target as Node)) close();
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    window.addEventListener("popstate", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      window.removeEventListener("popstate", close);
+    };
+  }, []);
+  const navLink = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={path.startsWith(href) ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <header
+      className="mast"
+      ref={header}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest("a")) close();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          if (work) {
+            setWork(false);
+            workToggle.current?.focus();
+          } else if (menu) {
+            close();
+            toggle.current?.focus();
+          }
+        }
+      }}
+    >
+      <Container className="mast-inner">
+        <Wordmark />
+        <button
+          className="menu-toggle"
+          type="button"
+          ref={toggle}
+          aria-expanded={menu}
+          aria-controls="navigation"
+          aria-label={menu ? "Close menu" : "Open menu"}
+          onClick={() => {
+            setWork(false);
+            setMenu(!menu);
+          }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path
+              d={menu ? "M5 5L19 19M5 19L19 5" : "M2 6H22M2 12H22M2 18H22"}
+            />
+          </svg>
+        </button>
+        <nav
+          id="navigation"
+          className={menu ? "expanded" : ""}
+          aria-label="Main"
+        >
+          <div
+            className="work-menu"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setWork(false);
+            }}
+          >
+            <button
+              ref={workToggle}
+              aria-expanded={work}
+              aria-controls="services"
+              onClick={() => setWork(!work)}
+            >
+              Work With Me{" "}
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+              >
+                <path d="m3 6 5 5 5-5" />
+              </svg>
+            </button>
+            <div id="services" hidden={!work}>
+              {services.map((s) => navLink(s.href, s.name))}
+            </div>
+          </div>
+          {navigation.map(([href, label]) => navLink(href, label))}
+          <Link className="nav-contact" href="/contact/">
+            Contact
+          </Link>
+        </nav>
+        <div className="nav-actions">
+          <a
+            className="social"
+            href={linkedIn}
+            aria-label="Jedidiah Weller on LinkedIn"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.41v1.57h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.28 2.37 4.28 5.46v6.28ZM5.33 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.11 20.45H3.55V8.99h3.56v11.46ZM22.22 0H1.77C.8 0 0 .77 0 1.73v20.54C0 23.23.8 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.22 0Z" />
+            </svg>
+          </a>
+          <a className="button schedule" href={booking}>
+            <Calendar /> Schedule a Call
+          </a>
+        </div>
+      </Container>
+    </header>
+  );
 }
 
 export function SiteFooter() {
-  return <footer className="bg-charcoal py-12 text-white"><Container><div className="grid gap-10 md:grid-cols-[1fr_auto]"><div><Link href="/" className="text-xl font-black tracking-[-0.04em]">JEDI<span className="text-orange">.</span></Link><p className="mt-4 max-w-md text-sm leading-6 text-white/70">Founder &amp; Software Guru, technology and entrepreneurship speaker, and hands-on maker.</p></div><div className="flex flex-wrap gap-x-5 gap-y-3 text-sm"><Link href="/about/">About</Link><Link href="/speaking/">Speaking</Link><Link href="/ventures/">Ventures</Link><Link href="/contact/">Contact</Link><Link href="/blog/">Blog</Link><Link href="/privacy/">Privacy</Link><Link href="/measurement/">Privacy preferences</Link><a href="https://www.linkedin.com/in/jedidiahweller/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://x.com/jedihacks" target="_blank" rel="noreferrer">X</a></div></div><p className="mt-10 border-t border-white/10 pt-5 text-xs text-white/55">© {new Date().getFullYear()} Jedidiah Weller.</p></Container></footer>;
+  return (
+    <footer className="site-foot">
+      <Container>
+        <div className="foot-grid">
+          <div>
+            <Wordmark />
+            <p>
+              Jedidiah Weller
+              <br />
+              Founder and fractional CTO
+              <br />
+              Philadelphia, PA
+            </p>
+          </div>
+          <div>
+            <strong>Work with me</strong>
+            {services.map((s) => (
+              <Link key={s.href} href={s.href}>
+                {s.name}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Explore</strong>
+            {navigation.map(([href, label]) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Connect</strong>
+            <Link href="/contact/">Contact form</Link>
+            <a href={linkedIn}>LinkedIn</a>
+            <a href={fractionalProfile}>Go Fractional</a>
+            <a href={resume} download>
+              Download résumé
+            </a>
+            <a href={booking}>Schedule a call</a>
+          </div>
+        </div>
+        <div className="fine">
+          <span>© {new Date().getFullYear()} Jedidiah Weller</span>
+          <Link href="/privacy/">Privacy</Link>
+          <Link href="/measurement/">Privacy preferences</Link>
+          <a href="https://x.com/jedihacks">X</a>
+        </div>
+      </Container>
+    </footer>
+  );
 }

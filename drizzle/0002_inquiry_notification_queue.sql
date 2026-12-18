@@ -1,0 +1,1 @@
+CREATE INDEX `inquiries_notification_queue` ON `inquiries` (`notification_status`,`created_at`,`id`);
