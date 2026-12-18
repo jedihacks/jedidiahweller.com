@@ -1,9 +1,14 @@
 export const engagementTypes = [
+  "Consulting",
   "Speaking engagement",
   "Workshop",
   "Collaboration",
   "Other",
 ] as const;
+// Reply-To must be a single bare mailbox. Accept plus aliases, never address lists.
+const mailbox =
+  /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
+
 export function parseInquiry(raw: unknown) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new Error("Please check the form and try again.");
@@ -17,7 +22,14 @@ export function parseInquiry(raw: unknown) {
   const name = field("name", 120, true),
     email = field("email", 254, true),
     message = field("message", 6000, true);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || /[\r\n]/.test(email))
+  const local = email.split("@", 1)[0];
+  if (
+    !mailbox.test(email) ||
+    local.length > 64 ||
+    local.startsWith(".") ||
+    local.endsWith(".") ||
+    local.includes("..")
+  )
     throw new Error("Please enter a valid email address.");
   const kind = field("kind", 80);
   if (kind && !engagementTypes.some((value) => value === kind))

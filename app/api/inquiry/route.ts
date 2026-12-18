@@ -1,4 +1,3 @@
-import { notifyInquiry } from "@/lib/sendgrid";
 import { database } from "@/lib/site-data";
 import { parseInquiry, sameOrigin } from "@/lib/inquiries";
 export async function POST(request: Request) {
@@ -47,7 +46,7 @@ export async function POST(request: Request) {
     return reply(
       {
         error:
-          "Unable to accept this inquiry. Please email hello@openforge.io.",
+          "Unable to accept this inquiry. Please try again later.",
       },
       400,
     );
@@ -58,7 +57,7 @@ export async function POST(request: Request) {
       return reply(
         {
           error:
-            "Unable to verify this request. Please email hello@openforge.io.",
+            "Unable to verify this request. Please try again later.",
         },
         503,
       );
@@ -81,7 +80,7 @@ export async function POST(request: Request) {
       return reply(
         {
           error:
-            "Too many inquiries. Please try later or email hello@openforge.io.",
+            "Too many inquiries. Please try later.",
         },
         429,
       );
@@ -89,7 +88,7 @@ export async function POST(request: Request) {
     await db.batch([
       db
         .prepare(
-          "INSERT INTO inquiries (id,created_at,name,email,organization,kind,event_date,audience,message) VALUES (?,?,?,?,?,?,?,?,?)",
+          "INSERT INTO inquiries (id,created_at,name,email,organization,kind,event_date,audience,message,notification_status) VALUES (?,?,?,?,?,?,?,?,?,'queued')",
         )
         .bind(
           id,
@@ -104,19 +103,7 @@ export async function POST(request: Request) {
         ),
       db.prepare("DELETE FROM request_limits WHERE expires < ?").bind(now),
     ]);
-    const notification = await notifyInquiry(id, inquiry, {
-      apiKey: process.env.SENDGRID_API_KEY,
-      from: process.env.INQUIRY_FROM_EMAIL,
-      to: process.env.INQUIRY_TO_EMAIL,
-    });
-    try {
-      await db
-        .prepare("UPDATE inquiries SET notification_status=? WHERE id=?")
-        .bind(notification, id)
-        .run();
-    } catch {
-      console.warn("Inquiry notification status update failed");
-    }
+    // The saved row is also the queue entry. A mail outage never loses the message.
     return reply(
       {
         id,
@@ -129,7 +116,7 @@ export async function POST(request: Request) {
     return reply(
       {
         error:
-          "We could not save your inquiry. Your message has not been sent. Please try again or email hello@openforge.io.",
+          "We could not save your inquiry. Your message has not been sent. Please try again.",
       },
       503,
     );

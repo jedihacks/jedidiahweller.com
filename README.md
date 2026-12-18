@@ -1,15 +1,19 @@
 # JedidiahWeller.com
 
-The production personal website for Jedidiah “Jedi” Weller, built with Next.js, TypeScript, Tailwind CSS, vinext, and OpenAI Sites.
+The production personal website for Jedidiah Weller, built with Next.js, TypeScript, Tailwind CSS, vinext, and OpenAI Sites.
 
 ## Routes
 
-- `/` — personal-brand overview
+- `/` — founder, fractional CTO and product portfolio overview
+- `/fractional-cto/` — engagements, first month and FAQs
+- `/ai-automation/` — workflow examples and AI economics
+- `/product-strategy/` and `/technical-due-diligence/` — specialist services
+- `/work/` — six product case studies, including two shared with Ventures
 - `/speaking/` — speaking topics, video, and engagement path
 - `/about/` — biography and operating philosophy
 - `/ventures/` — OpenForge, Startup Wars, and Summon Worlds
 - `/ventures/summon-worlds/` — Summon Worlds venture profile
-- `/contact/` — speaking and collaboration inquiries
+- `/contact/` — consulting, speaking and general inquiries
 - `/blog/` — essays and interactive tools
 - `/blog/ai-llm-cost-comparison/` — AI economics essay and cost/ROI calculator
 - `/privacy/` — privacy disclosure
@@ -42,11 +46,11 @@ npm test
 - [UI and brand audit](docs/UI_BRAND_AUDIT.md)
 - [Media provenance](public/media/MANIFEST.md)
 
-Public copy lives in `lib/site-content.ts`. Keep factual claims evidence-bounded and review any item marked `owner-review` before promoting it as verified proof.
+Update shared contacts and services in `lib/site-content.ts`, the portfolio in `lib/projects.ts` and founder articles in `lib/stories.ts`. Keep public paths in `lib/measurement.ts` synchronized with the sitemap. Public contact options use the private form, LinkedIn, Go Fractional and a 30-minute Google Calendar booking page. Keep owner addresses out of all public content, error responses, documents and client code.
 
 ## Inquiry handling
 
-The form submits directly to a protected D1 inbox and displays a receipt after acceptance. Optional notifications use OpenForge’s SendGrid service. See the owner-inbox and runtime configuration details below.
+The form submits directly to a protected D1 inbox and displays a receipt after acceptance. A private Google Apps Script checks for new inquiries every ten minutes. See the owner-inbox and runtime configuration details below.
 
 ## Deployment
 
@@ -66,11 +70,13 @@ Runtime values belong in Sites environment settings:
 
 - `SITE_OWNER_EMAIL`: owner’s verified ChatGPT email (secret).
 - `GOOGLE_ANALYTICS_ID`: verified GA4 measurement ID; production property is `561922842` in OpenForge account `118169306`, stream `16256969848` (`G-8NHBEYMZ7B`).
-- `SENDGRID_API_KEY`: OpenForge SendGrid mail-send credential (secret).
-- `INQUIRY_FROM_EMAIL`: verified SendGrid sender address.
-- `INQUIRY_TO_EMAIL`: owner’s inquiry notification recipient.
+- `INQUIRY_KEY_SHA256` is the SHA-256 fingerprint of the notifier key. Store it as a Sites secret. The key itself stays in Google user properties.
 
-SendGrid notifications run only when all three mail values are configured. The database is the durable inbox; notification state is recorded as `not_configured`, `accepted` (SendGrid HTTP 202, not a delivery guarantee), or `failed`. A failed notification does not discard a saved inquiry. Review `/admin/` while notification configuration is pending. No visitor auto-reply is sent.
+### Contact notifications
+
+Use a private standalone Google Apps Script owned by the recipient. Copy `scripts/contact-notifications.gs` into its editor, run `setup` as the owner and grant the requested permissions. Store the logged fingerprint in the environment setting above and deploy the site. No public web app or recipient address is required. Re-running setup reuses the key and replaces the notification trigger. To stop delivery, remove the trigger. To rotate the key, remove the key property in the private script and repeat setup.
+
+The database stores each new submission with status `queued`. The private script checks up to ten pending records every ten minutes. The queue is indexed by status, creation time and ID. The script sends one plain-text email per submission to its owner, including all submitted fields and a private inbox link. Only the validated visitor address is used for Reply-To. Treat the address as self-reported. No submitted content belongs in the execution logs. The authenticated endpoint accepts acknowledgments after sending, and advances status to `sent` when Google accepts the message. It does not confirm final delivery. A pending acknowledgment survives a network failure. If the script stops between sending and recording that acknowledgment, a retry may duplicate an alert. Failed sends stay queued for retry. Earlier unconfigured submissions are excluded. The form sends no automatic reply to visitors.
 
 Google Analytics and local aggregate event counting run by default unless the visitor opts out. Existing saved opt-outs, Do Not Track, and Global Privacy Control remain effective. GA enhanced measurement is off; the app sends explicit sanitized page events (referrer domain only) and maps accepted inquiry submissions to `generate_lead`. Never transmit form values, calculator inputs, URL queries, or full referrer URLs. `/measurement/` changes consent. Review the actual privacy disclosure when providers or collection change.
 
@@ -78,6 +84,9 @@ CI runs on PRs and pushes to `master`: type checking, financial and service test
 
 ## Editorial evidence and speaker kit
 
-The public title “Founder & Software Guru” was selected by the owner. OpenForge’s founder/CEO listing is sourced to its public team page. Other venture descriptions are product context rather than claims of personal financial outcomes. The two-page speaker kit is generated with `scripts/create-speaker-kit.py` (ReportLab), rendered and visually checked before release.
+Run `python3 scripts/create-speaker-kit.py` with ReportLab to refresh both the two-page speaker kit and one-page résumé. Check text, PDF links and page renderings before publishing.
+
+The December 2026 brief supplied the business impact metrics. The automation figure is an estimate of recurring workflows with some automation, not a time-savings measure. The Summon Worlds figures are whole-product outcomes. Do not infer reporting periods or assign a share to individual changes without data.
+Client project evidence is linked on each case study. Testimonials are excerpts from the [Go Fractional profile](https://www.gofractional.com/member/jedidiah-weller) and the [OpenForge site](https://openforge.io/). See [Drexel’s 2026 class](https://drexelmagazine.org/story/40-under-40-2026/), the [Drexel judges biography](https://cci.drexel.edu/SeniorDesign/judges.html), the [DeveloperWeek program](https://developerweek2019.sched.com/speaker/jedidiah_weller.1ysptcne) and [media sources](docs/OPENFORGE-MEDIA.md).
 
 The follow-up field notes distinguish hypothetical worked calculations from hardware measurements. `public/downloads/record-local-benchmark.mjs` is a local sequential recorder; it has no measured results bundled, no concurrency or first-token benchmark, and requires manual acceptance review. A measured workstation case study still needs hardware, workload, power, latency, acceptance, and repair-time evidence.

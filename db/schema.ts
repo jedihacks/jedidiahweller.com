@@ -3,19 +3,32 @@ import {
   text,
   integer,
   primaryKey,
+  index,
 } from "drizzle-orm/sqlite-core";
-export const inquiries = sqliteTable("inquiries", {
-  id: text("id").primaryKey(),
-  createdAt: text("created_at").notNull(),
-  name: text("name").notNull(),
-  email: text("email").notNull(),
-  organization: text("organization").notNull(),
-  kind: text("kind").notNull(),
-  eventDate: text("event_date").notNull(),
-  audience: text("audience").notNull(),
-  message: text("message").notNull(),
-  notificationStatus: text("notification_status").notNull().default("pending"),
-});
+export const inquiries = sqliteTable(
+  "inquiries",
+  {
+    id: text("id").primaryKey(),
+    createdAt: text("created_at").notNull(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    organization: text("organization").notNull(),
+    kind: text("kind").notNull(),
+    eventDate: text("event_date").notNull(),
+    audience: text("audience").notNull(),
+    message: text("message").notNull(),
+    notificationStatus: text("notification_status")
+      .notNull()
+      .default("pending"),
+  },
+  (t) => [
+    index("inquiries_notification_queue").on(
+      t.notificationStatus,
+      t.createdAt,
+      t.id,
+    ),
+  ],
+);
 export const metrics = sqliteTable(
   "daily_metrics",
   {

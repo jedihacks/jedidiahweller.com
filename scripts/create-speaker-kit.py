@@ -1,46 +1,112 @@
-"""Generate the public two-page speaker brief. Requires reportlab; no remote assets."""
+"""Generate the public speaker kit and one-page resume using ReportLab."""
+from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
-from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Paragraph
 from reportlab.lib.styles import ParagraphStyle
-from pathlib import Path
-root=Path(__file__).resolve().parents[1]
-out=root/'public/downloads/jedidiah-weller-speaker-kit.pdf'
-out.parent.mkdir(parents=True,exist_ok=True)
-c=canvas.Canvas(str(out),pagesize=(612,792))
-c.setTitle('Jedidiah Weller - Speaker Kit');c.setAuthor('Jedidiah Weller')
-ink=HexColor('#202e2a');muted=HexColor('#50645a');orange=HexColor('#a65325')
-style=ParagraphStyle('body',fontName='Helvetica',fontSize=11,leading=17,textColor=muted)
-def para(text,x,y,width=510,size=11,color=muted,bold=False):
- p=Paragraph(text,ParagraphStyle('p',parent=style,fontName='Helvetica-Bold' if bold else 'Helvetica',fontSize=size,leading=size*1.48,textColor=color));w,h=p.wrap(width,700);p.drawOn(c,x,y-h);return y-h
 
-def base(page,label):
- c.setFillColor(HexColor('#faf8f3'));c.rect(0,0,612,792,fill=1,stroke=0)
- c.setFillColor(ink);c.rect(0,735,612,57,fill=1,stroke=0)
- c.setFillColor(HexColor('#ffffff'));c.setFont('Helvetica-Bold',12);c.drawString(50,758,'JEDI. / SPEAKING')
- c.setFillColor(muted);c.setFont('Helvetica',9);c.drawString(50,32,'jedidiahweller.com/speaking/');c.drawRightString(562,32,f'{label}  /  {page}')
- c.linkURL('https://jedidiahweller.com/speaking/',(50,25,280,45),relative=0)
-base(1,'PROFILE')
-para('A builder’s perspective.<br/>A useful next decision.',50,692,size=30,color=ink,bold=True)
-y=para('Jedidiah "Jedi" Weller',50,566,size=21,color=ink,bold=True)
-y=para('Founder &amp; Software Guru. Speaker. Maker.',50,y-13,size=12,color=orange,bold=True)
-y=para('Jedidiah brings product strategy, design, engineering, and entrepreneurship into the same conversation. His current writing examines AI economics: how teams can compare APIs, local models, and rented infrastructure around the cost of useful results.',50,y-22)
-y=para('OpenForge’s public team page identifies him as its founder and CEO. Explore the public company pages for the current work behind OpenForge, Startup Wars, and Summon Worlds.',50,y-16)
-y=para('FOR YOUR EVENT OR TEAM',50,y-30,size=10,color=orange,bold=True)
-y=para('Sessions begin with a real question: what decision should the audience be better equipped to make? Topic, audience, format, and duration are agreed during planning.',50,y-12)
-y=para('START A CONVERSATION',50,y-30,size=10,color=orange,bold=True)
-y=para('Share your audience, event date or planning window, location or time zone, preferred format, and desired outcome.',50,y-12)
-y=para('<link href="https://jedidiahweller.com/contact/" color="#315e4a">jedidiahweller.com/contact/</link><br/><link href="mailto:hello@openforge.io" color="#315e4a">hello@openforge.io</link>',50,y-15)
-para('Profile reference: openforge.io/about-us/ - checked November 2, 2026.',50,70,size=8)
-c.showPage();base(2,'TOPICS')
-y=para('Three conversations worth having.',50,695,size=25,color=ink,bold=True)
-topics=[('01 / THE REAL COST OF AI','For engineering leaders, founders, and product teams.','Include labor and fallback in the cost model; separate capability from ROI; plan a workload pilot before buying hardware.'),('02 / FROM UNCERTAIN IDEA TO USEFUL PRODUCT','For founders and product, design, and engineering teams.','Turn assumptions into testable questions; align disciplines around a small experiment; distinguish activity from evidence of user value.'),('03 / LEARNING ENTREPRENEURSHIP BY MAKING DECISIONS','For educators, entrepreneurship programs, and founder communities.','Frame constraints and consequences; use simulation to start a conversation; connect a classroom debrief to founder uncertainty.')]
-for title,audience,takeaways in topics:
- y=para(title,50,y-30,size=11,color=orange,bold=True)
- y=para(audience,50,y-10,size=11,color=ink,bold=True)
- y=para('Takeaways: '+takeaways,50,y-8)
-y=para('FORMAT & PLANNING',50,y-30,size=10,color=orange,bold=True)
-y=para('Talks, facilitated discussions, and workshop concepts can be scoped to your audience. Availability, delivery mode, duration, and fees are confirmed directly. The topic outlines describe intended takeaways.',50,y-10)
-para('<link href="https://jedidiahweller.com/blog/ai-llm-cost-comparison/" color="#315e4a">Read the AI economics essay and explore the cost calculator.</link>',50,y-18,size=10)
-c.save();print(out)
+out = Path(__file__).resolve().parents[1] / 'public' / 'downloads'
+out.mkdir(exist_ok=True, parents=True)
+ink, muted, orange, teal = map(HexColor, ['#171c1e', '#404d51', '#ae451b', '#216862'])
+url = 'https://jedidiahweller.com/'
+linkedin = 'https://www.linkedin.com/in/jedidiahweller/'
+
+
+def document(slug, title):
+    pdf = canvas.Canvas(str(out / f'jedidiah-weller-{slug}.pdf'), pagesize=(612, 792), invariant=True)
+    pdf.setTitle(f'Jedidiah Weller | {title}')
+    pdf.setAuthor('Jedidiah Weller')
+    return pdf
+
+
+def write(text, top, size=11, color=muted, bold=False, x=48, width=516):
+    style = ParagraphStyle('text', fontName='Helvetica-Bold' if bold else 'Helvetica',
+                           fontSize=size, leading=size*1.4, textColor=color)
+    paragraph = Paragraph(text, style)
+    _, height = paragraph.wrap(width, 750)
+    assert top-height > 58, text
+    paragraph.drawOn(c, x, top-height)
+    return top-height
+
+
+def page(section, title, subtitle, footer, target):
+    c.setFillColor(ink)
+    c.rect(0, 642, 612, 150, fill=1, stroke=0)
+    c.setFillColor(HexColor('#ff914d'))
+    c.setFont('Helvetica-Bold', 11)
+    c.drawString(48, 750, 'JEDI.    /    ' + section)
+    c.setFillColor(HexColor('#ffffff'))
+    c.setFont('Helvetica-Bold', 30)
+    c.drawString(48, 701, title)
+    c.setFont('Helvetica', 13)
+    c.drawString(48, 670, subtitle)
+    c.setStrokeColor(HexColor('#d4dad7'))
+    c.line(48, 55, 564, 55)
+    c.setFont('Helvetica-Bold', 10)
+    c.setFillColor(teal)
+    c.drawString(48, 32, footer)
+    c.linkURL(target, (48, 24, 315, 48))
+    c.drawRightString(564, 32, 'linkedin.com/in/jedidiahweller')
+    c.linkURL(linkedin, (390, 24, 564, 48))
+
+
+def section(label, top):
+    return write(label.upper(), top, 10, orange, True)-7
+
+
+def entry(title, body, top):
+    y = write(title, top, 13, ink, True)
+    return write(body, y-4)
+
+
+c = document('resume', 'Resume')
+page('PHILADELPHIA, PA', 'Jedidiah Weller', 'Founder   /   Fractional CTO   /   Product builder',
+     'jedidiahweller.com/contact/', url+'contact/')
+y = section('Profile', 615)
+y = write('Technology founder with 12 years leading software teams. I help founders and executives set product direction, manage engineering and vendors, evaluate software acquisitions and automate recurring work with AI.', y)
+y = section('Experience', y-21)
+for title, body in [
+    ('Summon Worlds   /   Owner, Product &amp; AI Strategy   /   2024 - present',
+     'Acquired an AI worldbuilding platform and led the product and engineering work on a live rebuild. Reduced AI operating costs by 40% and increased user engagement by 60%.'),
+    ('Startup Wars   /   Founder &amp; Head of Product   /   2020 - present',
+     'Built an entrepreneurship simulation platform used by more than 12,000 learners. Lead product design, educational partnerships and platform strategy. Unified course setup, billing and publishing for instructors.'),
+    ('OpenForge   /   Founder &amp; CEO   /   2018 - present',
+     'Built a consultancy of more than 30 people. Led product strategy, design and engineering for products serving 20M+ people. Led the King Arthur Baking mobile app engagement (2,700+ recipes, 4.8+ rating) and Medical Mutual’s member app redesign.'),
+    ('Webjunto   /   Co-CEO &amp; Head of Technology   /   2014 - 2018',
+     'Led technology, partnerships and outreach for a Philadelphia design and development company. Earlier roles included operations at Geeklist and engineering at Unisys and Analytical Graphics.')
+]:
+    y = entry(title, body, y)-15
+y = section('Engineering &amp; product', y-3)
+y = write('TypeScript, Angular, Ionic, Node.js, C#, .NET, mobile architecture, AI evaluation, cost optimization, user research, prototyping and release planning.', y)
+y = section('Education &amp; recognition', y-16)
+write('Drexel University, BS in Computer Science, 2012   /   Drexel Magazine 40 Under 40, 2026', y)
+c.save()
+
+c = document('speaker-kit', 'Speaker Kit')
+target = url+'contact/?topic=speaking'
+page('SPEAKER KIT    /    1 OF 2', 'Jedidiah Weller', 'AI, product engineering and entrepreneurship',
+     'Invite Jedi to speak at jedidiahweller.com', target)
+y = section('Introduction for event hosts', 603)
+y = write('Jedidiah Weller is a Philadelphia-based technology founder and fractional CTO. He founded OpenForge and Startup Wars and acquired Summon Worlds in 2024. His teams have helped build products used by more than 20 million people. A 2026 Drexel Magazine 40 Under 40 honoree, Jedi speaks about AI, product engineering and learning entrepreneurship by doing.', y, 13, ink)
+y = section('Session formats', y-30)
+y = entry('Keynotes and founder conversations', 'Go behind a product decision, from acquiring an AI business to helping marketers and QA specialists contribute code. Audiences learn how to weigh competing priorities and judge the results.', y)
+y = entry('Hands-on workshops', 'Bring a workflow, a cost estimate or a classroom decision. We will work through the assumptions together and leave with an experiment the group can run.', y-18)
+y = section('Previous appearances', y-30)
+y = write('DeveloperWeek 2019 featured Jedi’s workshop on collaboration between designers and developers and his executive talk on building a common language across disciplines.', y)
+y = section('Planning an event', y-30)
+y = write('Share the date, audience, location or time zone and the question you want people to leave ready to answer. We’ll agree on the format, timing and scope together.', y)
+write(f'<link href="{url}speaking/">Watch the speaking video</link>     /     <link href="{target}">Send event details</link>', y-13, 11, teal, True)
+c.showPage()
+page('SPEAKER KIT    /    2 OF 2', 'Talks and workshops', 'Six starting points for your audience',
+     'Invite Jedi to speak at jedidiahweller.com', target)
+y = 603
+for label, title, body in [
+    ('Operations', 'How We Automated Nearly 80% of Our Workflows with AI', 'Identify a recurring process, pick the right step to automate and measure the time left after human review and corrections.'),
+    ('Engineering leadership', 'My Marketers and QA Team Are Now Writing Code', 'Follow a change from a bug report to a tested pull request. Decide who checks the words, behavior and code before release.'),
+    ('AI economics', 'The Real Economics of Running AI Products', 'Compare APIs, rented GPUs and hardware you own. See how the cost of retries and human review changes the result.'),
+    ('Company building', 'From Agency Founder to Product Founder', 'Explore what changes when you have to find the customer, choose what ships and pay for support after every release.'),
+    ('Acquisitions', 'What I Learned Acquiring an AI Software Company', 'Examine the operating costs, handoff risks and first product decisions that come with buying an AI business.'),
+    ('Education', 'Teaching Entrepreneurship Through Simulation', 'Run a classroom decision about hiring or pricing. Turn the results into a discussion about cash flow, uncertainty and risk.')
+]:
+    y = entry(title, body, section(label, y))-18
+c.save()

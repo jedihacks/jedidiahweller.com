@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="floors" width="8" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 1h8" stroke="#a9d5cf" stroke-width=".85" opacity=".5"/>
+    </pattern>
+    <pattern id="glass" width="7" height="11" patternUnits="userSpaceOnUse">
+      <path d="M1 2v5" stroke="#b1d5d3" stroke-width="2" opacity=".55"/>
+    </pattern>
+  </defs>
+  <path fill="#527b78" opacity=".42" d="M0 320v-38h38v-25h8v-31h24v36h20v-78h24v-19h17v54h18v-83h24v18h10v37h17v-56h26v62h29v-42h52v-33h37v40h23v-18h38v94h26v-77h40v42h41v-70h31v39h27v-65h31v59h26v-24h27v18h42v-29h60v-15h37v65h27v-39h20v-20h30v92h25v-64h23v89h17v-31h26v64h54v22z"/>
+  <g stroke="#8db6b2" stroke-width="1.5" fill="#294140">
+    <!-- West of Center City -->
+    <path d="M48 320v-79h23v-13h29v92m6 0V193h42v127m-33-127v-9h24v9m13 127v-97h39v97"/>
+    <path d="M110 199h34v90h-34zm49 30h23v72h-23z" fill="url(#glass)" stroke="none"/>
+    <!-- Liberty Place -->
+    <path d="M213 320V126l9-9V96l7-6V75l13-28 13 28v15l7 6v21l9 9v194z"/>
+    <path d="M242 20v27m-29 79 29-22 29 22m-49-30 20-15 20 15m-33-21 13-9 13 9m-13-28v57m-19 16v161m38-161v161"/>
+    <path d="m228 122 14-11 14 11v157h-28z" stroke="none" fill="url(#floors)"/>
+    <path d="M279 320V156l9-8v-20l8-7v-16l12-26 12 26v16l8 7v20l9 8v164z"/>
+    <path d="M308 59v80m-29 17 29-17 29 17m-49-27 20-13 20 13m-32-24 12-8 12 8m-33 47v124m42-124v124"/>
+    <path d="m291 154 17-10 17 10v134h-34z" stroke="none" fill="url(#floors)"/>
+    <path d="M177 320V208h6v-28h28v17h12v123m109 0V203h7v-27h28v27h9v117m6 0v-94h30v94m119 0v-80h58v-54h40v134"/>
+    <path d="M190 187v64m7-64v64m7-64v64m146-61v85m8-85v85m240-78h23v85h-23z" fill="url(#glass)"/>
+    <!-- Comcast Center and Technology Center -->
+    <path d="M643 320V96h6V79h44v17h6v224z"/>
+    <path d="M649 96h44m-42 0v169m40 0V96m-34 0V86h28v10m-34 14h40v151h-40z" fill="url(#floors)"/>
+    <path d="M717 320V71h7V57h35v14h8v249z"/>
+    <path d="M750 57V16h6v41m-32 14h35m-35 0v205m35 0V71m-12 0v148m7-148v148"/>
+    <path d="M727 77h17v167h-17z" fill="url(#floors)" stroke="none"/>
+    <path d="M684 320V183h13v-18h35v155m42 0V173h7v-17l16-11 16 11v17h7v147m5 0V203h46v117m-36-117v-12h26v12m17 117v-84h49v84"/>
+    <path d="M702 175h24v94h-24zm81 5h28v80h-28zm49 30h31v71h-31z" fill="url(#glass)" stroke="none"/>
+    <!-- City Hall clock tower -->
+    <path d="M410 320v-33l16-14h25v-12h7v-25h4v-13l9-14 9 14v13h4v25h8v12h25l16 14v33z"/>
+    <circle cx="471" cy="247" r="7"/>
+    <path d="M471 209v-12m-13 39h26m-21-12h16m-28 37h41m-66 12h91m-107 14h123"/>
+  </g>
+  <g stroke="#a4c6c0" stroke-width="1.5" fill="#253836">
+    <path d="M0 320v-27h35v-22h52v14h38v-29h47v28h25v-23h18v-9h43v34h23v-20h38v-28h26v44h27v-14h27v34h49v-13h42v16h65v-32h58v-28h25v-18h27v45h27v-24h36v31h30v-20h12v-16h26v16h13v19h34v-34h39v23h55v-17h21v31h52v41"/>
+    <path d="M37 277h48v38H37zm94-15h36v40h-36zm88-4h34v49h-34zm390 27h51v21h-51zm77-30h28v56h-28zm151-3h28v50h-28z" fill="url(#glass)" stroke="none"/>
+  </g>
+  <path d="M242 21V13m66 48v-4m445-41V9M118 211h5m-5 17h5m10-8h3m62-19v4m33-65h7m2 36h9m-10 9h7m-13 45h9m55-55h10m1 27h7m352-64h9m-10 21h7m57-68h7m-6 51h7m-7 9h7m-8 80h6m52-35v3m14 17v3m39 27h3m-136-58v4m69 70h12m67 6h7" stroke="#ffad72" stroke-width="2.2"/>
+</svg>

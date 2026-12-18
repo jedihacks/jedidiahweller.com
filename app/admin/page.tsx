@@ -81,7 +81,8 @@ export default async function AdminPage() {
             {inquiries.results.map((i) => (
               <article
                 key={i.id}
-                className="rounded-lg border border-ink/20 p-6"
+                id={`inquiry-${i.id}`}
+                className="rounded-lg border border-ink/20 p-6 target:border-orange target:ring-2 target:ring-orange"
               >
                 <h3 className="text-xl font-bold">
                   {i.name} · {i.kind || "Inquiry"}
@@ -96,8 +97,7 @@ export default async function AdminPage() {
                   · {i.organization}
                 </p>
                 <p className="mt-2 text-sm">
-                  SendGrid notification: {i.notification_status} (accepted means
-                  queued by the provider)
+                  Email notification: {i.notification_status}
                 </p>
                 <p className="mt-2">
                   {i.event_date} · {i.audience}

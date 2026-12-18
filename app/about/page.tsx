@@ -1,172 +1,140 @@
 import Link from "next/link";
-import { ButtonLink, Container, SectionHeading } from "@/components/site";
-import { jsonLd, pageMetadata } from "@/lib/seo";
+import { Portrait } from "@/components/site/portrait";
+import { Container, Cta, Heading, Structured } from "@/components/site";
+import { linkedIn, drexel, resume } from "@/lib/site-content";
+import { siteUrl, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata(
   "About Jedidiah Weller",
-  "Meet Jedidiah “Jedi” Weller: founder, mobile product strategist, speaker, and maker connecting product decisions, entrepreneurship, and AI economics.",
+  "Meet Jedi, a Philadelphia technology founder, fractional CTO, Drexel graduate and 2026 40 Under 40 honoree behind OpenForge, Startup Wars and Summon Worlds.",
   "/about/",
 );
-const work = [
-  {
-    name: "OpenForge",
-    tag: "MOBILE PRODUCT STRATEGY & DELIVERY",
-    text: "OpenForge’s public team page identifies Jedi as founder and CEO. The company’s work spans mobile app strategy, consulting, design, development, and testing. That operating context connects the product question to the practical work of designing and shipping an application.",
-    href: "https://openforge.io/about-us/",
-    label: "Meet the OpenForge team",
-  },
-  {
-    name: "Startup Wars",
-    tag: "ENTREPRENEURSHIP THROUGH DECISIONS",
-    text: "Startup Wars provides entrepreneurship-first business simulations for high school, CTE, college, and university educators. Learners make decisions about a simulated company, giving instructors material for discussion, reflection, and the consequences of a tradeoff.",
-    href: "https://www.startupwars.com/",
-    label: "Explore Startup Wars",
-  },
-  {
-    name: "Summon Worlds",
-    tag: "AI-ASSISTED CREATIVE TOOLS",
-    text: "Summon Worlds connects characters, places, lore, images, and relationships in a shared worldbuilding workspace. It brings AI into a concrete creative workflow for writers, game masters, roleplayers, and collaborators.",
-    href: "/ventures/summon-worlds/",
-    label: "Explore the venture",
-  },
-];
-export default function AboutPage() {
+export default function About() {
   return (
     <main id="main-content">
-      <section className="bg-cream py-20">
-        <Container className="grid items-center gap-12 lg:grid-cols-[.85fr_1.15fr]">
-          <img
-            src="/media/jedi-hero.webp"
-            width="593"
-            height="570"
-            alt="Jedidiah Weller smiling in a hoodie"
-            className="mx-auto w-full max-w-md"
-          />
-          <div>
-            <p className="blog-kicker">JEDIDIAH “JEDI” WELLER</p>
-            <h1 className="mt-4 text-5xl font-black tracking-tight sm:text-6xl">
-              The work between an idea and a useful product.
+      <section className="hero dark">
+        <Container className="hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow">Jedidiah Weller</p>
+            <h1>
+              Hey, I’m <span>Jedi.</span>
             </h1>
-            <p className="mt-6 text-lg leading-8 text-ink/75">
-              I’m a Founder & Software Guru, mobile product strategist, speaker,
-              and hands-on maker. My work connects product strategy, design,
-              engineering, and entrepreneurship: deciding what to build, which
-              assumptions to test, and what the result is worth.
+            <p className="hero-deck">
+              I’m a technology founder and fractional CTO based in Philadelphia.
+              I’ve spent 12 years building software, leading engineering teams
+              and helping other founders get their products into people’s hands.
             </p>
-            <p className="mt-4 leading-8 text-ink/75">
-              I’m interested in the decisions behind useful technology. That
-              includes where AI helps, what it costs to operate, and whether the
-              economics survive contact with a real workflow.
+            <div className="actions">
+              <a className="button" href={linkedIn}>
+                LinkedIn
+              </a>
+              <a className="button button-secondary" href={resume} download>
+                Download résumé
+              </a>
+            </div>
+          </div>
+          <Portrait />
+        </Container>
+      </section>
+      <section className="band paper">
+        <Container className="split">
+          <div>
+            <Heading label="Drexel University">
+              40 Under 40, Class of 2026
+            </Heading>
+          </div>
+          <div>
+            <p className="lead">
+              I graduated from Drexel in 2012 with a degree in computer science.
+              Fourteen years later, Drexel Magazine recognized me for my work
+              with Startup Wars.
             </p>
+            <div className="actions">
+              <a href={drexel} className="text-link">
+                Meet the 2026 class
+              </a>
+            </div>
           </div>
         </Container>
       </section>
-      <section className="py-20">
-        <Container>
-          <SectionHeading
-            eyebrow="Operating context"
-            title="Three ventures. Different product questions."
-          >
+      <section className="band">
+        <Container className="reading">
+          <section>
+            <h2>From engineering to running a company</h2>
             <p>
-              The work spans mobile products, entrepreneurship education, and
-              creative software. Follow each venture for current product and
-              company details.
+              Before I ran a company, I worked in software at Analytical
+              Graphics and Unisys and in operations at Geeklist. In 2014 I
+              became co-CEO and head of technology at Webjunto. I was still
+              solving engineering problems, but now I had to figure out who
+              should be in the room when we picked the problem.
             </p>
-          </SectionHeading>
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {work.map((w) => (
-              <article
-                className="rounded-xl border border-ink/15 p-7"
-                key={w.name}
-              >
-                <p className="blog-kicker">{w.tag}</p>
-                <h3 className="mt-4 text-3xl font-black tracking-tight">
-                  {w.name}
-                </h3>
-                <p className="mt-5 leading-7 text-ink/75">{w.text}</p>
-                <a
-                  href={w.href}
-                  className="mt-6 inline-block text-sm font-bold underline"
-                >
-                  {w.label} →
-                </a>
-              </article>
-            ))}
-          </div>
-          <p className="mt-6 text-xs leading-6 text-ink/60">
-            OpenForge role reference:{" "}
-            <a href="https://openforge.io/about-us/" className="underline">
-              public team page
-            </a>
-            , checked November 2, 2026. Product descriptions reflect the
-            ventures’ public websites.
-          </p>
+            <p>
+              I founded{" "}
+              <Link className="text-link" href="/ventures/openforge/">
+                OpenForge
+              </Link>{" "}
+              and grew it into a team of more than 30 people. Together we’ve
+              helped deliver products used by more than 20 million people.
+            </p>
+          </section>
+          <section>
+            <h2>Teaching and learning by building</h2>
+            <p>
+              I’ve organized Startup Junto in Philly, mentored students and
+              served on the board of Kitchen Cred, where young people learned
+              leadership and teamwork in the kitchen. I also spent time at
+              hackathons from PennApps to HackDuke.
+            </p>
+            <p>
+              That interest in learning by doing led me to start{" "}
+              <Link className="text-link" href="/ventures/startup-wars/">
+                Startup Wars
+              </Link>
+              . Students get to run a business, make a mistake and try again.
+              More than 12,000 learners have used it.
+            </p>
+          </section>
+          <section>
+            <h2>What’s on my desk today</h2>
+            <p>
+              In 2024 I acquired{" "}
+              <Link className="text-link" href="/ventures/summon-worlds/">
+                Summon Worlds
+              </Link>
+              , an AI worldbuilding platform. Now I spend a lot of time asking
+              how to give writers and players a better story while keeping the
+              cost of each interaction under control.
+            </p>
+            <p>
+              When I’m away from my desk, I love traveling and spending time
+              with dogs. The running tally below probably explains why I have so
+              many stories.
+            </p>
+          </section>
         </Container>
       </section>
-      <section className="bg-cream py-20">
-        <Container className="grid gap-10 md:grid-cols-2">
-          <div>
-            <p className="blog-kicker">HOW I APPROACH THE WORK</p>
-            <h2 className="mt-4 text-4xl font-black tracking-tight">
-              Make assumptions visible.
-            </h2>
-            <p className="mt-6 leading-8 text-ink/75">
-              A product decision gets easier to examine when the question, the
-              constraints, and the next test are clear. Bring the people
-              responsible for product, design, and engineering into that
-              conversation early.
-            </p>
-          </div>
-          <div>
-            <p className="blog-kicker">A RECENT EXAMPLE</p>
-            <h2 className="mt-4 text-3xl font-black tracking-tight">
-              What does a useful AI result cost?
-            </h2>
-            <p className="mt-6 leading-8 text-ink/75">
-              My AI economics essay turns the API-versus-hardware argument into
-              an editable model. Readers can challenge the assumptions about
-              operating labor, partial replacement, and payback instead of
-              inheriting a single verdict.
-            </p>
-            <Link
-              className="mt-6 inline-block font-bold underline"
-              href="/blog/ai-llm-cost-comparison/"
-            >
-              Read the essay & run the numbers →
-            </Link>
-          </div>
-        </Container>
-      </section>
-      <section className="bg-charcoal py-20 text-white">
+      <section className="impact" aria-label="Personal trivia">
         <Container>
-          <p className="blog-kicker">Speaking & collaboration</p>
-          <h2 className="mt-3 text-4xl font-black text-white">
-            Bring a real question.
-          </h2>
-          <p className="mt-5 max-w-2xl leading-8 text-white/75">
-            Planning a session for a product team, founder community, or
-            entrepreneurship program? Share the audience and the decision you
-            want the conversation to help them make.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <ButtonLink href="/speaking/">
-              Explore the session outlines
-            </ButtonLink>
-            <ButtonLink href="/contact/" secondary>
-              Start a conversation
-            </ButtonLink>
-          </div>
+          <dl>
+            {[
+              ["23", "Broken bones"],
+              ["133", "Cities"],
+              ["1,001", "Stories"],
+              ["500", "Bruises"],
+            ].map(([n, l]) => (
+              <div key={n}>
+                <dt>{l}</dt>
+                <dd>{n}</dd>
+              </div>
+            ))}
+          </dl>
         </Container>
       </section>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: jsonLd({
-            "@context": "https://schema.org",
-            "@type": "ProfilePage",
-            name: "About Jedidiah Weller",
-            url: "https://jedidiahweller.com/about/",
-            mainEntity: { "@id": "https://jedidiahweller.com/#person" },
-          }),
+      <Cta />
+      <Structured
+        data={{
+          "@type": "ProfilePage",
+          url: siteUrl + "/about/",
+          mainEntity: { "@id": siteUrl + "/#person" },
         }}
       />
     </main>

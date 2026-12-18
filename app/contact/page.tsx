@@ -1,7 +1,64 @@
-import { Container, InquiryForm } from "@/components/site";
-import { pageMetadata } from "@/lib/seo";
-import { contactContent } from "@/lib/site-content";
+import { Container, InquiryForm, Structured, Book } from "@/components/site";
+import { linkedIn, fractionalProfile, resume } from "@/lib/site-content";
+import { pageMetadata, siteUrl } from "@/lib/seo";
 
-export const metadata = pageMetadata(contactContent.seo.title, contactContent.seo.description, contactContent.route);
-
-export default function ContactPage() { return <main id="main-content"><section className="bg-charcoal py-20 text-white sm:py-28"><Container><p className="text-sm font-bold uppercase tracking-[.18em] text-orange">Contact</p><h1 className="mt-4 max-w-3xl text-5xl font-black tracking-[-.06em] sm:text-7xl">Start the conversation.</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-white/75">For a technology or entrepreneurship speaking engagement, or a collaboration inquiry, share a few details below.</p></Container></section><section className="py-20 sm:py-28"><Container className="grid gap-12 lg:grid-cols-[.7fr_1.3fr]"><aside><h2 className="text-3xl font-black tracking-[-.045em]">A direct path to the right conversation.</h2><p className="mt-5 leading-7 text-ink/75">Send your event or collaboration brief directly to Jedi’s private inquiry inbox. You’ll receive an on-page reference number after it has been saved. Include the audience, timing, location or time zone, and what you want the conversation to help people do.</p><p className="mt-5 leading-7 text-ink/75">Prefer to write directly? <a className="font-bold text-teal underline" href="mailto:hello@openforge.io">hello@openforge.io</a></p></aside><InquiryForm /></Container></section></main>; }
+export const metadata = pageMetadata(
+  "Contact Jedidiah Weller | Consulting & Speaking",
+  "Schedule a 30-minute introductory call, invite me to speak, or send a private message about your product, team or partnership.",
+  "/contact/",
+);
+export default async function Contact({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const { topic } = await searchParams;
+  return (
+    <main id="main-content" className="paper">
+      <section className="band">
+        <Container className="contact-grid">
+          <aside>
+            <p className="eyebrow">Contact</p>
+            <h1 className="case-title">Let’s talk.</h1>
+            <p className="lead">
+              Have a technical decision on your mind? Pick a time for a
+              30-minute Google Meet call or send me a message here.
+            </p>
+            <div className="actions">
+              <Book />
+            </div>
+            <div className="contact-links">
+              <a href={linkedIn} className="text-link">
+                Connect on LinkedIn
+              </a>
+              <a className="text-link" href={fractionalProfile}>
+                View my Go Fractional profile
+              </a>
+              <a href={resume} download className="text-link">
+                Download my résumé (PDF)
+              </a>
+            </div>
+          </aside>
+          <InquiryForm
+            key={topic}
+            initialTopic={
+              topic === "speaking"
+                ? "speaking"
+                : topic === "general"
+                  ? "general"
+                  : "hire"
+            }
+          />
+        </Container>
+      </section>
+      <Structured
+        data={{
+          "@type": "ContactPage",
+          name: "Contact Jedidiah Weller",
+          url: siteUrl + "/contact/",
+          about: { "@id": siteUrl + "/#person" },
+        }}
+      />
+    </main>
+  );
+}
