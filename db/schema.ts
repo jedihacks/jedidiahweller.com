@@ -17,6 +17,8 @@ export const inquiries = sqliteTable(
     eventDate: text("event_date").notNull(),
     audience: text("audience").notNull(),
     message: text("message").notNull(),
+    monthlyBudgetCents: integer("monthly_budget_cents"),
+    attribution: text("attribution"),
     notificationStatus: text("notification_status")
       .notNull()
       .default("pending"),

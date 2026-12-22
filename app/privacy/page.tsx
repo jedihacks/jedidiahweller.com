@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <main id="main-content">
       <section className="bg-cream py-20">
         <Container>
-          <p className="blog-kicker">UPDATED DECEMBER 18, 2026</p>
+          <p className="blog-kicker">UPDATED DECEMBER 22, 2026</p>
           <h1 className="mt-4 text-5xl font-black tracking-tight">
             A straightforward privacy approach.
           </h1>
@@ -22,14 +22,23 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-2xl font-black">Information you provide</h2>
             <p className="mt-3">
-              The inquiry form sends your name, email, organization, engagement
-              type, event date, audience, and message to this website’s server.
+              Inquiry forms send your name, email, organization, engagement
+              type, and message to this website’s server. The fractional CTO
+              form also collects your monthly budget. Speaking inquiries can
+              include an event date and audience details.
               The site saves the submission in a private database hosted through
               Sites on Cloudflare and displays a reference number. The site
               owner can read your submission in an authenticated inbox. Google
-              Apps Script also emails the full submission to the owner and sets
-              your email address as the reply address so the owner can respond
-              directly.
+              Apps Script emails the owner a notification and sets your email
+              address as the reply address so the owner can respond directly.
+            </p>
+            <p className="mt-3">
+              When optional analytics is enabled, the fractional CTO form can
+              attach campaign labels and ad click identifiers to the private
+              inquiry record so the site owner can see which campaigns bring
+              in inquiries. These identifiers are kept out of notification
+              emails. Turning off analytics stops campaign data from being
+              attached to future inquiries.
             </p>
             <p className="mt-3">
               Inquiry information is used to evaluate, respond to, and manage
@@ -62,7 +71,9 @@ export default function PrivacyPage() {
               receives technical request information. The site sends page
               locations with query strings removed, retains only the referring
               site’s domain, disables advertising personalization, and excludes
-              calculator values and inquiry fields.
+              calculator values, inquiry fields, and ad click identifiers from
+              the events it sends to Google Analytics. Recognized campaign
+              labels can be sent as separate analytics fields.
             </p>
             <p className="mt-3">
               Your preference is stored in this browser’s local storage. Do Not

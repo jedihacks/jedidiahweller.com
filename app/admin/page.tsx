@@ -1,11 +1,38 @@
 import { Container } from "@/components/site";
 import { getChatGPTUser, chatGPTSignInPath } from "@/app/chatgpt-auth";
+import { readStoredInquiryAttribution } from "@/lib/inquiries";
 import { database } from "@/lib/site-data";
 export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Private Site Inbox",
   robots: { index: false, follow: false },
 };
+
+const budgetFormat = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+function InquiryCampaignDetails({ stored }: { stored: string | null }) {
+  const attribution = readStoredInquiryAttribution(stored);
+  if (!attribution) return null;
+  return (
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer font-semibold">
+        Campaign attribution
+      </summary>
+      <dl className="mt-2 grid gap-2">
+        {Object.entries(attribution).map(([key, value]) => (
+          <div key={key}>
+            <dt className="font-semibold">{key}</dt>
+            <dd className="break-all">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 export default async function AdminPage() {
   const user = await getChatGPTUser();
   if (!user)
@@ -41,7 +68,9 @@ export default async function AdminPage() {
     const db = await database();
     const inquiries = await db
       .prepare(
-        "SELECT id,created_at,name,email,organization,kind,event_date,audience,message,notification_status FROM inquiries ORDER BY created_at DESC LIMIT 100",
+        `SELECT id,created_at,name,email,organization,kind,event_date,audience,message,
+           monthly_budget_cents,attribution,notification_status
+         FROM inquiries ORDER BY created_at DESC LIMIT 100`,
       )
       .all<{
         id: string;
@@ -53,6 +82,8 @@ export default async function AdminPage() {
         event_date: string;
         audience: string;
         message: string;
+        monthly_budget_cents: number | null;
+        attribution: string | null;
         notification_status: string;
       }>();
     const counts = await db
@@ -99,12 +130,20 @@ export default async function AdminPage() {
                 <p className="mt-2 text-sm">
                   Email notification: {i.notification_status}
                 </p>
-                <p className="mt-2">
-                  {i.event_date} · {i.audience}
-                </p>
+                {(i.event_date || i.audience) && (
+                  <p className="mt-2">
+                    {[i.event_date, i.audience].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+                {i.monthly_budget_cents !== null && (
+                  <p className="mt-2">
+                    Monthly budget {budgetFormat.format(i.monthly_budget_cents / 100)}
+                  </p>
+                )}
                 <p className="mt-4 whitespace-pre-wrap leading-7">
                   {i.message}
                 </p>
+                <InquiryCampaignDetails stored={i.attribution} />
               </article>
             ))}
           </div>

@@ -5,6 +5,7 @@ export const metricEvents = [
   "calculator_export",
   "contact_click",
   "inquiry_received",
+  "fractional_cto_lead",
   "speaker_kit_download",
 ] as const;
 export const metricPaths = [

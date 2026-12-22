@@ -257,7 +257,11 @@ test("public routes, downloads and client code keep owner addresses private", as
       html.includes("https://www.linkedin.com/in/jedidiahweller/"),
       path,
     );
-    assert.ok(html.includes("https://calendar.app.google/"), path);
+    assert.equal(
+      /href="https:\/\/calendar\.app\.google\//.test(html),
+      path !== "/fractional-cto/",
+      path,
+    );
     for (const entry of html.matchAll(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
     ))
@@ -346,6 +350,24 @@ test("contact paths, service schemas, and inquiry errors", async () => {
   );
   assert.equal(response.status, 400);
   assert.doesNotMatch(await response.text(), /@|mailto/i);
+});
+
+test("the fractional CTO page keeps its headline and leads to a dedicated inquiry", async () => {
+  const html = await (await render("/fractional-cto/")).text();
+  assert.match(
+    html,
+    /Technology leadership for companies that need an experienced CTO on a fractional basis\./,
+  );
+  assert.match(html, /Chris Betz/);
+  assert.equal([...html.matchAll(/id="cto-inquiry"/g)].length, 1);
+  assert.match(html, /href="(?:\/fractional-cto\/)?#cto-inquiry"/);
+  const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  for (const name of ["name", "email", "organization", "message", "monthlyBudget"]) {
+    const field = form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${name}"[^>]*>`));
+    assert.match(field?.[0] ?? "", /\brequired\b/, name);
+  }
+  assert.doesNotMatch(form, /type="radio"/);
 });
 
 test("each contact path reaches a private inbox and repeated submissions are rate limited", async () => {
@@ -459,4 +481,47 @@ test("each contact path reaches a private inbox and repeated submissions are rat
   for (let i = 0; i < 2; i++)
     assert.equal((await queue(scriptKey, alerts[0].id)).status, 204);
   assert.deepEqual(await (await queue(scriptKey)).json(), alerts.slice(1));
+
+  const ctoAttribution = { utm_campaign: "fractional_cto", gclid: "test-click" };
+  for (const privacyEnabled of [false, true]) {
+    const response = await app.dispatchFetch(
+      "https://jedidiahweller.com/api/inquiry/",
+      {
+        method: "POST",
+        headers: {
+          origin: "https://jedidiahweller.com",
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "192.0.2.21",
+          ...(privacyEnabled && { "Sec-GPC": "1" }),
+        },
+        body: JSON.stringify({
+          kind: "Fractional CTO",
+          name: "Test visitor",
+          email: "guest@example.com",
+          organization: "Example Company",
+          monthlyBudget: 5500.25,
+          message: "Plan the next product release.",
+          attribution: ctoAttribution,
+        }),
+      },
+    );
+    const result = await response.json();
+    assert.equal(response.status, 201, JSON.stringify(result));
+    assert.deepEqual(Object.keys(result).sort(), ["id", "message"]);
+    const row = await db
+      .prepare("SELECT monthly_budget_cents,attribution FROM inquiries WHERE id=?")
+      .bind(result.id)
+      .first();
+    assert.equal(row.monthly_budget_cents, 550025);
+    assert.deepEqual(
+      JSON.parse(row.attribution),
+      privacyEnabled ? null : ctoAttribution,
+    );
+    const alert = (await (await queue(scriptKey)).json()).find(
+      (inquiry) => inquiry.id === result.id,
+    );
+    assert.ok(alert);
+    assert.equal(alert.kind, "Fractional CTO");
+    assert.ok(!Object.hasOwn(alert, "attribution"));
+  }
 });

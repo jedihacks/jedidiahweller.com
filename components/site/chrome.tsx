@@ -19,6 +19,8 @@ const navigation = [
   ["/blog/", "Insights"],
   ["/about/", "About"],
 ];
+const fractionalCtoPath = /^\/fractional-cto\/?$/;
+
 function Wordmark() {
   return (
     <Link href="/" className="wordmark" aria-label="Jedidiah Weller home">
@@ -31,6 +33,7 @@ export function SiteHeader() {
   const [menu, setMenu] = useState(false);
   const [work, setWork] = useState(false);
   const path = usePathname();
+  const fractionalCto = fractionalCtoPath.test(path);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const workToggle = useRef<HTMLButtonElement>(null);
@@ -141,9 +144,15 @@ export function SiteHeader() {
             </div>
           </div>
           {navigation.map(([href, label]) => navLink(href, label))}
-          <Link className="nav-contact" href="/contact/">
-            Contact
-          </Link>
+          {fractionalCto ? (
+            <a className="nav-contact" href="#cto-inquiry">
+              Contact
+            </a>
+          ) : (
+            <Link className="nav-contact" href="/contact/">
+              Contact
+            </Link>
+          )}
         </nav>
         <div className="nav-actions">
           <a
@@ -161,9 +170,15 @@ export function SiteHeader() {
               <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V8.99h3.41v1.57h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.28 2.37 4.28 5.46v6.28ZM5.33 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.11 20.45H3.55V8.99h3.56v11.46ZM22.22 0H1.77C.8 0 0 .77 0 1.73v20.54C0 23.23.8 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.22 0Z" />
             </svg>
           </a>
-          <a className="button schedule" href={booking}>
-            <Calendar /> Schedule a Call
-          </a>
+          {fractionalCto ? (
+            <a className="button schedule" href="#cto-inquiry">
+              Request a CTO Call
+            </a>
+          ) : (
+            <a className="button schedule" href={booking}>
+              <Calendar /> Schedule a Call
+            </a>
+          )}
         </div>
       </Container>
     </header>
@@ -171,6 +186,7 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const fractionalCto = fractionalCtoPath.test(usePathname());
   return (
     <footer className="site-foot">
       <Container>
@@ -203,13 +219,17 @@ export function SiteFooter() {
           </div>
           <div>
             <strong>Connect</strong>
-            <Link href="/contact/">Contact form</Link>
+            {fractionalCto ? (
+              <a href="#cto-inquiry">Request a CTO Call</a>
+            ) : (
+              <Link href="/contact/">Contact form</Link>
+            )}
             <a href={linkedIn}>LinkedIn</a>
             <a href={fractionalProfile}>Go Fractional</a>
             <a href={resume} download>
               Download résumé
             </a>
-            <a href={booking}>Schedule a call</a>
+            {!fractionalCto && <a href={booking}>Schedule a call</a>}
           </div>
         </div>
         <div className="fine">

@@ -32,8 +32,13 @@ export default function MeasurementPage() {
               processes technical request information while analytics is
               enabled. We send page paths and named actions with query strings
               removed and only the referring site’s domain retained. Calculator
-              values and inquiry details are excluded. Global Privacy Control
-              and Do Not Track disable optional events.
+              values and inquiry details are excluded. Recognized campaign
+              labels can be sent as separate fields. While measurement is on,
+              campaign labels and ad click identifiers can be saved with a
+              fractional CTO inquiry in the private inbox. The site does not
+              include ad click identifiers in the events it sends to Google
+              Analytics. Global Privacy Control and Do Not Track disable
+              optional measurement.
             </p>
             <Measurement
               settings

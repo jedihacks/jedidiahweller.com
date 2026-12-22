@@ -10,6 +10,49 @@ test('inquiries validate required fields and bound content', () => {
  for (const bad of [null, [], {}, {...valid,email:'bad'}, {...valid,email:'a@example.com\nBcc:x@example.com'}, {...valid,message:'x'.repeat(6001)}, {...valid,kind:'bulk mail'}]) assert.throws(()=>parseInquiry(bad));
  assert.equal(parseInquiry({...valid,website:'bot.example'}).website,'bot.example');
 });
+
+const ctoInquiry = {
+  ...valid,
+  kind: "Fractional CTO",
+  organization: " Example Company ",
+  monthlyBudget: "2750.15",
+};
+
+test("fractional CTO inquiries require a company and valid monthly USD budget", () => {
+  const result = parseInquiry(ctoInquiry);
+  assert.equal(result.organization, "Example Company");
+  assert.equal(result.monthlyBudgetCents, 275015);
+  assert.equal(parseInquiry({ ...ctoInquiry, monthlyBudget: ".50" }).monthlyBudgetCents, 50);
+  assert.equal(parseInquiry({ ...ctoInquiry, monthlyBudget: "0" }).monthlyBudgetCents, 0);
+  assert.equal(parseInquiry({ ...ctoInquiry, monthlyBudget: "10000000" }).monthlyBudgetCents, 1000000000);
+  assert.throws(() => parseInquiry({ ...ctoInquiry, organization: " " }), /company name/);
+  for (const monthlyBudget of [undefined, "", "-1", "1.001", "10000000.01", "1e3", "1,000", true]) {
+    assert.throws(() => parseInquiry({ ...ctoInquiry, monthlyBudget }), /monthly budget/);
+  }
+});
+
+test("only fractional CTO inquiries store allowed campaign values when permitted", () => {
+  const attribution = {
+    gclid: "Example_123-456",
+    gbraid: "not a click identifier",
+    utm_source: " google ",
+    utm_medium: "cpc",
+    utm_campaign: "fractional_cto",
+    utm_term: "a".repeat(129),
+    utm_content: "invalid\nline break",
+    arbitrary: "discard this",
+  };
+  assert.deepEqual(parseInquiry({ ...ctoInquiry, attribution }).attribution, {
+    gclid: "Example_123-456",
+    utm_source: "google",
+    utm_medium: "cpc",
+    utm_campaign: "fractional_cto",
+  });
+  assert.equal(parseInquiry({ ...ctoInquiry, attribution }, false).attribution, null);
+  assert.equal(parseInquiry({ ...valid, attribution }).attribution, null);
+  assert.equal(parseInquiry({ ...valid, monthlyBudget: "nonnumeric" }).monthlyBudgetCents, null);
+});
+
 test('write endpoints require an exact same-origin browser request',()=>{
  const req=origin=>new Request('https://jedidiahweller.com/api/inquiry/',{headers:origin?{origin}:{}});
  assert.equal(sameOrigin(req('https://jedidiahweller.com')),true);
@@ -17,6 +60,8 @@ test('write endpoints require an exact same-origin browser request',()=>{
 });
 test('measurement accepts only fixed events and paths, never extra financial or identity fields',()=>{
  assert.equal(validMetric({event:'page_view',path:'/'}),true);
+ assert.equal(validMetric({event:'fractional_cto_lead',path:'/fractional-cto/'}),true);
+ assert.equal(validMetric({event:'fractional_cto_lead',path:'/fractional-cto/',gclid:'private-click-id'}),false);
  for(const v of [{event:'unknown',path:'/'},{event:'page_view',path:'/admin/'},{event:'page_view',path:'/?costs=1000'},{event:'page_view',path:'/',budget:1000},{event:'page_view',path:'/',email:'x@example.com'}]) assert.equal(validMetric(v),false);
 });
 
@@ -32,8 +77,8 @@ test('only the private script key matches a configured notification fingerprint'
  assert.equal(await authorizedNotifier(key,undefined),false);
 });
 
-test('analytics defaults on, preserves opt-outs, and stops/resumes collection with browser signals', async () => {
- const {analyticsAllowed,setAnalyticsPreference,startAnalytics,sendAnalyticsEvent,stopAnalytics}=await import('../lib/google-analytics.ts');
+test('analytics respects opt-outs and separates campaign details from private inquiry attribution', async () => {
+ const {analyticsAllowed,setAnalyticsPreference,startAnalytics,sendAnalyticsEvent,stopAnalytics,readCampaignAttribution}=await import('../lib/google-analytics.ts');
  const names=['window','navigator','localStorage','location','document'];
  const original=new Map(names.map(name=>[name,Object.getOwnPropertyDescriptor(globalThis,name)]));
  let preference=null,unavailable=false;const scripts=[],commands=[],cookies=[];
@@ -54,7 +99,44 @@ test('analytics defaults on, preserves opt-outs, and stops/resumes collection wi
   win.jediGaId='G-TEST';stopAnalytics();assert.equal(win['ga-disable-G-TEST'],true);
   assert.equal(commands.at(-1)[2].analytics_storage,'denied');assert.ok(cookies.some(value=>value.startsWith('_ga=;Max-Age=0')));assert.ok(cookies.every(value=>!value.startsWith('other=')));
   setAnalyticsPreference('yes');startAnalytics('G-TEST');assert.equal(win['ga-disable-G-TEST'],false);assert.equal(commands.at(-1)[2].analytics_storage,'granted');
+  assert.equal(commands.at(-1)[2].ad_storage, 'denied');
+  assert.equal(commands.at(-1)[2].ad_user_data, 'denied');
+  assert.equal(commands.at(-1)[2].ad_personalization, 'denied');
   sendAnalyticsEvent('page_view');assert.equal(commands.at(-1)[2].page_referrer,'https://example.com/');assert.equal(commands.at(-1)[2].page_location,'https://jedidiahweller.com/speaking/');
+  win.location.pathname = '/fractional-cto/';
+  win.location.search = '?utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id=123456&utm_term=hire+fractional+cto&gclid=private-click-id&gbraid=first&gbraid=duplicate&email=lead@example.test&budget=5000';
+  assert.deepEqual(readCampaignAttribution(), {
+   gclid: 'private-click-id',
+   utm_source: 'google',
+   utm_medium: 'cpc',
+   utm_campaign: 'fractional_cto',
+   utm_term: 'hire fractional cto',
+   utm_id: '123456',
+  });
+  sendAnalyticsEvent('fractional_cto_lead');
+  assert.deepEqual(commands.at(-1), ['event', 'fractional_cto_lead', {
+   send_to: 'G-TEST',
+   page_location: 'https://jedidiahweller.com/fractional-cto/',
+   page_path: '/fractional-cto/',
+   page_referrer: 'https://example.com/',
+   campaign_source: 'google',
+   campaign_medium: 'cpc',
+   campaign_name: 'fractional_cto',
+  }]);
+  win.location.search = '?utm_source=google&utm_medium=cpc&utm_campaign=untrusted&utm_term=person@example.test';
+  assert.deepEqual(readCampaignAttribution(), {
+   utm_source: 'google',
+   utm_medium: 'cpc',
+   utm_campaign: 'untrusted',
+  });
+  sendAnalyticsEvent('page_view');
+  assert.equal(commands.at(-1)[2].campaign_name, undefined);
+  assert.equal(commands.at(-1)[2].utm_term, undefined);
+  win.location.search = '';
+  nav.globalPrivacyControl = true;
+  assert.equal(readCampaignAttribution(), undefined);
+  nav.globalPrivacyControl = false;
+  assert.equal(readCampaignAttribution(), undefined, 'the prior campaign cannot survive a privacy signal');
   unavailable=true;setAnalyticsPreference('no');assert.equal(analyticsAllowed(),false,'opt-out holds even when storage fails');
  } finally { for(const name of names){const descriptor=original.get(name);if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];} }
 });

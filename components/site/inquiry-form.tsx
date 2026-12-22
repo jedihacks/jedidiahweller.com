@@ -1,5 +1,7 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { readCampaignAttribution } from "@/lib/google-analytics";
+import { fractionalCtoInquiryKind } from "@/lib/inquiries";
 import { linkedIn } from "@/lib/site-content";
 import { trackEvent } from "./measurement";
 
@@ -24,24 +26,44 @@ const topics = {
   },
 };
 type Topic = keyof typeof topics;
-export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
+export function FractionalCtoInquiryForm() {
+  return <InquiryForm initialTopic="hire" fractionalCto />;
+}
+
+export function InquiryForm({
+  initialTopic,
+  fractionalCto = false,
+}: {
+  initialTopic: Topic;
+  fractionalCto?: boolean;
+}) {
   const [topic, setTopic] = useState<Topic>(initialTopic);
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
   const current = topics[topic];
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (submitting.current) return;
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
+    const payload = fractionalCto
+      ? {
+          ...data,
+          kind: fractionalCtoInquiryKind,
+          monthlyBudget: Number(data.monthlyBudget),
+          attribution: readCampaignAttribution(),
+        }
+      : data;
+    submitting.current = true;
     setBusy(true);
     setError("");
     try {
       const response = await fetch("/api/inquiry/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
       const result = (await response.json()) as { id?: string; error?: string };
       if (!response.ok || !result.id) {
@@ -51,12 +73,13 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
         return;
       }
       setReceipt(result.id);
-      trackEvent("inquiry_received");
+      trackEvent(fractionalCto ? "fractional_cto_lead" : "inquiry_received");
     } catch {
       setError(
         "I couldn’t confirm your submission. Check your connection or reach me on LinkedIn.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }
@@ -71,7 +94,7 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
               records.
             </p>
             <p className="receipt">{receipt}</p>
-            <button className="text-link" onClick={() => setReceipt("")}>
+            <button type="button" className="text-link" onClick={() => setReceipt("")}>
               Send another message
             </button>
           </>
@@ -85,24 +108,28 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
           aria-busy={busy}
         >
           <fieldset disabled={busy}>
-            <legend className="sr-only">What would you like to do?</legend>
-            <div className="topics">
-              {(Object.keys(topics) as Topic[]).map((key) => (
-                <label key={key}>
-                  <input
-                    type="radio"
-                    name="kind"
-                    value={topics[key].kind}
-                    checked={topic === key}
-                    onChange={() => {
-                      setTopic(key);
-                      setError("");
-                    }}
-                  />
-                  <span>{topics[key].label}</span>
-                </label>
-              ))}
-            </div>
+            <legend className="sr-only">
+              {fractionalCto ? "Fractional CTO inquiry" : "What would you like to do?"}
+            </legend>
+            {!fractionalCto && (
+              <div className="topics">
+                {(Object.keys(topics) as Topic[]).map((key) => (
+                  <label key={key}>
+                    <input
+                      type="radio"
+                      name="kind"
+                      value={topics[key].kind}
+                      checked={topic === key}
+                      onChange={() => {
+                        setTopic(key);
+                        setError("");
+                      }}
+                    />
+                    <span>{topics[key].label}</span>
+                  </label>
+                ))}
+              </div>
+            )}
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="field-label">
                 Name
@@ -123,14 +150,31 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
                   maxLength={254}
                 />
               </label>
-              <label className="field-label sm:col-span-2">
-                Organization (optional)
+              <label
+                className={fractionalCto ? "field-label" : "field-label sm:col-span-2"}
+              >
+                {fractionalCto ? "Company" : "Organization (optional)"}
                 <input
                   autoComplete="organization"
                   name="organization"
+                  required={fractionalCto}
                   maxLength={200}
                 />
               </label>
+              {fractionalCto && (
+                <label className="field-label">
+                  Monthly budget (USD)
+                  <input
+                    type="number"
+                    name="monthlyBudget"
+                    inputMode="decimal"
+                    min={0}
+                    max={10_000_000}
+                    step="0.01"
+                    required
+                  />
+                </label>
+              )}
               {topic === "speaking" && (
                 <>
                   <label className="field-label">
@@ -151,10 +195,10 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
               </label>
             </div>
             <label className="field-label">
-              {current.prompt}
+              {fractionalCto ? "What would you like to accomplish?" : current.prompt}
               <textarea
                 name="message"
-                placeholder={current.examples}
+                placeholder={fractionalCto ? undefined : current.examples}
                 required
                 maxLength={6000}
                 rows={5}
@@ -175,7 +219,7 @@ export function InquiryForm({ initialTopic }: { initialTopic: Topic }) {
               </p>
             )}
             <button type="submit" className="button" disabled={busy}>
-              {busy ? "Sending…" : "Send inquiry"}
+              {busy ? "Sending…" : fractionalCto ? "Send CTO inquiry" : "Send inquiry"}
             </button>
             <noscript>
               Enable JavaScript to submit this form or{" "}

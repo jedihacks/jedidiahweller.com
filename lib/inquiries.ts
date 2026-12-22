@@ -1,15 +1,73 @@
+export const fractionalCtoInquiryKind = "Fractional CTO";
+
 export const engagementTypes = [
   "Consulting",
   "Speaking engagement",
   "Workshop",
   "Collaboration",
   "Other",
+  fractionalCtoInquiryKind,
 ] as const;
+
+const inquiryAttributionKeys = [
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "utm_id",
+] as const;
+type InquiryAttribution = Partial<
+  Record<(typeof inquiryAttributionKeys)[number], string>
+>;
+
+function parseAttribution(raw: unknown): InquiryAttribution | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const data = raw as Record<string, unknown>;
+  const values: InquiryAttribution = {};
+  for (const key of inquiryAttributionKeys) {
+    const value = typeof data[key] === "string" ? data[key].trim() : "";
+    const pattern = key.startsWith("utm_")
+      ? /^[\w .~-]{1,128}$/
+      : /^[\w.~-]{1,256}$/;
+    if (pattern.test(value)) values[key] = value;
+  }
+  return Object.keys(values).length ? values : null;
+}
+
+export function readStoredInquiryAttribution(value: string | null) {
+  if (value === null) return null;
+  try {
+    return parseAttribution(JSON.parse(value));
+  } catch {
+    return null;
+  }
+}
+
+function parseMonthlyBudget(raw: unknown) {
+  const value =
+    typeof raw === "string" || typeof raw === "number"
+      ? String(raw).trim()
+      : "";
+  const amount = /^(\d{0,8})(?:\.(\d{1,2}))?$/.exec(value);
+  const cents = amount
+    ? Number(amount[1]) * 100 + Number((amount[2] ?? "").padEnd(2, "0"))
+    : NaN;
+  if (!value || !Number.isFinite(cents) || cents > 1_000_000_000)
+    throw new Error(
+      "Enter a monthly budget from $0 to $10,000,000, using up to two decimal places.",
+    );
+  return cents;
+}
+
 // Reply-To must be a single bare mailbox. Accept plus aliases, never address lists.
 const mailbox =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 
-export function parseInquiry(raw: unknown) {
+export function parseInquiry(raw: unknown, allowAttribution = true) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new Error("Please check the form and try again.");
   const data = raw as Record<string, unknown>;
@@ -34,6 +92,10 @@ export function parseInquiry(raw: unknown) {
   const kind = field("kind", 80);
   if (kind && !engagementTypes.some((value) => value === kind))
     throw new Error("Please select an engagement type.");
+  const isFractionalCto = kind === fractionalCtoInquiryKind;
+  const organization = field("organization", 200);
+  if (isFractionalCto && !organization)
+    throw new Error("Please enter your company name.");
   const eventDate = field("eventDate", 10);
   if (eventDate && !/^\d{4}-\d{2}-\d{2}$/.test(eventDate))
     throw new Error("Please check the event date.");
@@ -42,10 +104,17 @@ export function parseInquiry(raw: unknown) {
     email,
     message,
     kind,
-    organization: field("organization", 200),
+    organization,
     eventDate,
     audience: field("audience", 300),
     website: field("website", 200),
+    monthlyBudgetCents: isFractionalCto
+      ? parseMonthlyBudget(data.monthlyBudget)
+      : null,
+    attribution:
+      isFractionalCto && allowAttribution
+        ? parseAttribution(data.attribution)
+        : null,
   };
 }
 export function sameOrigin(request: Request) {
