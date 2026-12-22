@@ -29,6 +29,13 @@
       "when": 1797939084584,
       "tag": "0003_fractional_cto_inquiries",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797944938361,
+      "tag": "0004_fractional_cto_weekly_hours",
+      "breakpoints": true
     }
   ]
 }

@@ -96,8 +96,8 @@ export async function POST(request: Request) {
         .prepare(
           `INSERT INTO inquiries (
             id,created_at,name,email,organization,kind,event_date,audience,message,
-            monthly_budget_cents,attribution,notification_status
-          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,'queued')`,
+            monthly_budget_cents,weekly_hours,attribution,notification_status
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'queued')`,
         )
         .bind(
           id,
@@ -110,6 +110,7 @@ export async function POST(request: Request) {
           inquiry.audience,
           inquiry.message,
           inquiry.monthlyBudgetCents,
+          inquiry.weeklyHours,
           inquiry.attribution ? JSON.stringify(inquiry.attribution) : null,
         ),
       db.prepare("DELETE FROM request_limits WHERE expires < ?").bind(now),

@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { readCampaignAttribution } from "@/lib/google-analytics";
-import { fractionalCtoInquiryKind } from "@/lib/inquiries";
+import { fractionalCtoInquiryKind, weeklyHoursRange } from "@/lib/inquiries";
 import { linkedIn } from "@/lib/site-content";
 import { trackEvent } from "./measurement";
 
@@ -53,6 +53,7 @@ export function InquiryForm({
           ...data,
           kind: fractionalCtoInquiryKind,
           monthlyBudget: Number(data.monthlyBudget),
+          weeklyHours: Number(data.weeklyHours),
           attribution: readCampaignAttribution(),
         }
       : data;
@@ -150,9 +151,7 @@ export function InquiryForm({
                   maxLength={254}
                 />
               </label>
-              <label
-                className={fractionalCto ? "field-label" : "field-label sm:col-span-2"}
-              >
+              <label className="field-label sm:col-span-2">
                 {fractionalCto ? "Company" : "Organization (optional)"}
                 <input
                   autoComplete="organization"
@@ -162,18 +161,30 @@ export function InquiryForm({
                 />
               </label>
               {fractionalCto && (
-                <label className="field-label">
-                  Monthly budget (USD)
-                  <input
-                    type="number"
-                    name="monthlyBudget"
-                    inputMode="decimal"
-                    min={0}
-                    max={10_000_000}
-                    step="0.01"
-                    required
-                  />
-                </label>
+                <>
+                  <label className="field-label">
+                    Monthly budget (USD)
+                    <input
+                      type="number"
+                      name="monthlyBudget"
+                      inputMode="decimal"
+                      min={0}
+                      max={10_000_000}
+                      step="0.01"
+                      required
+                    />
+                  </label>
+                  <label className="field-label">
+                    Estimated hours per week
+                    <input
+                      type="number"
+                      name="weeklyHours"
+                      inputMode="decimal"
+                      {...weeklyHoursRange}
+                      required
+                    />
+                  </label>
+                </>
               )}
               {topic === "speaking" && (
                 <>

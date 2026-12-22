@@ -363,11 +363,16 @@ test("the fractional CTO page keeps its headline and leads to a dedicated inquir
   assert.match(html, /href="(?:\/fractional-cto\/)?#cto-inquiry"/);
   const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
   assert.ok(form);
-  for (const name of ["name", "email", "organization", "message", "monthlyBudget"]) {
+  for (const name of ["name", "email", "organization", "message", "monthlyBudget", "weeklyHours"]) {
     const field = form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${name}"[^>]*>`));
     assert.match(field?.[0] ?? "", /\brequired\b/, name);
   }
+  assert.match(form, /Estimated hours per week/);
+  const hoursField = form.match(/<input\b[^>]*\bname="weeklyHours"[^>]*>/);
+  assert.match(hoursField?.[0] ?? "", /\bstep="0\.5"/);
   assert.doesNotMatch(form, /type="radio"/);
+  const contactHtml = await (await render("/contact/")).text();
+  assert.doesNotMatch(contactHtml, /name="weeklyHours"/);
 });
 
 test("each contact path reaches a private inbox and repeated submissions are rate limited", async () => {
@@ -500,6 +505,7 @@ test("each contact path reaches a private inbox and repeated submissions are rat
           email: "guest@example.com",
           organization: "Example Company",
           monthlyBudget: 5500.25,
+          weeklyHours: 12.5,
           message: "Plan the next product release.",
           attribution: ctoAttribution,
         }),
@@ -509,10 +515,11 @@ test("each contact path reaches a private inbox and repeated submissions are rat
     assert.equal(response.status, 201, JSON.stringify(result));
     assert.deepEqual(Object.keys(result).sort(), ["id", "message"]);
     const row = await db
-      .prepare("SELECT monthly_budget_cents,attribution FROM inquiries WHERE id=?")
+      .prepare("SELECT monthly_budget_cents,weekly_hours,attribution FROM inquiries WHERE id=?")
       .bind(result.id)
       .first();
     assert.equal(row.monthly_budget_cents, 550025);
+    assert.equal(row.weekly_hours, 12.5);
     assert.deepEqual(
       JSON.parse(row.attribution),
       privacyEnabled ? null : ctoAttribution,

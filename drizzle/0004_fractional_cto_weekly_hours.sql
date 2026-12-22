@@ -1,0 +1,1 @@
+ALTER TABLE `inquiries` ADD `weekly_hours` real;

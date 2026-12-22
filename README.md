@@ -80,7 +80,7 @@ The database stores each new submission with status `queued`. The private script
 
 Google Analytics and local aggregate event counting run by default unless the visitor opts out. Existing saved opt-outs, Do Not Track, and Global Privacy Control remain effective. GA enhanced measurement is off. The app sends explicit sanitized page events (referrer domain only) and uses `generate_lead` for contact inquiries and `fractional_cto_lead` for accepted CTO inquiries. Never send form values, calculator inputs, raw URL queries, or full referrer URLs to Analytics. Visitors manage their analytics preference at `/measurement/`.
 
-Use the apex landing URL `https://jedidiahweller.com/fractional-cto/` with `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto` for the CTO Search campaign. Google Analytics receives the fixed campaign labels. When optional analytics is on, validated campaign tags and Google click IDs can also be saved with the accepted inquiry in the private inbox. The inbox shows the monthly USD budget and attribution. The notification email links to that record.
+Use the apex landing URL `https://jedidiahweller.com/fractional-cto/` with `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto` for the CTO Search campaign. Google Analytics receives the fixed campaign labels. When optional analytics is on, validated campaign tags and Google click IDs can also be saved with the accepted inquiry in the private inbox. The inbox shows the monthly USD budget, estimated hours per week, and attribution. The notification email links to that record.
 
 CI runs on PRs and pushes to `master`: type checking, financial and service tests, the production build, and rendered-route checks. It deliberately contains no hosting or email credentials.
 

@@ -2,6 +2,7 @@ import {
   sqliteTable,
   text,
   integer,
+  real,
   primaryKey,
   index,
 } from "drizzle-orm/sqlite-core";
@@ -18,6 +19,7 @@ export const inquiries = sqliteTable(
     audience: text("audience").notNull(),
     message: text("message").notNull(),
     monthlyBudgetCents: integer("monthly_budget_cents"),
+    weeklyHours: real("weekly_hours"),
     attribution: text("attribution"),
     notificationStatus: text("notification_status")
       .notNull()

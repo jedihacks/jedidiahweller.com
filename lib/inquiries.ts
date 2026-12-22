@@ -1,4 +1,5 @@
 export const fractionalCtoInquiryKind = "Fractional CTO";
+export const weeklyHoursRange = { min: 0.5, max: 168, step: 0.5 } as const;
 
 export const engagementTypes = [
   "Consulting",
@@ -63,6 +64,25 @@ function parseMonthlyBudget(raw: unknown) {
   return cents;
 }
 
+function parseWeeklyHours(raw: unknown) {
+  const value = typeof raw === "string" ? raw.trim() : raw;
+  const hours =
+    typeof value === "string" && /^(?:\d{1,3}(?:\.[05]0*)?|\.[05]0*)$/.test(value)
+      ? Number(value)
+      : value;
+  const { min, max, step } = weeklyHoursRange;
+  if (
+    typeof hours !== "number" ||
+    hours < min ||
+    hours > max ||
+    !Number.isInteger(hours / step)
+  )
+    throw new Error(
+      `Enter hours per week from ${min} to ${max}, in half-hour increments.`,
+    );
+  return hours;
+}
+
 // Reply-To must be a single bare mailbox. Accept plus aliases, never address lists.
 const mailbox =
   /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
@@ -111,6 +131,7 @@ export function parseInquiry(raw: unknown, allowAttribution = true) {
     monthlyBudgetCents: isFractionalCto
       ? parseMonthlyBudget(data.monthlyBudget)
       : null,
+    weeklyHours: isFractionalCto ? parseWeeklyHours(data.weeklyHours) : null,
     attribution:
       isFractionalCto && allowAttribution
         ? parseAttribution(data.attribution)

@@ -69,7 +69,7 @@ export default async function AdminPage() {
     const inquiries = await db
       .prepare(
         `SELECT id,created_at,name,email,organization,kind,event_date,audience,message,
-           monthly_budget_cents,attribution,notification_status
+           monthly_budget_cents,weekly_hours,attribution,notification_status
          FROM inquiries ORDER BY created_at DESC LIMIT 100`,
       )
       .all<{
@@ -83,6 +83,7 @@ export default async function AdminPage() {
         audience: string;
         message: string;
         monthly_budget_cents: number | null;
+        weekly_hours: number | null;
         attribution: string | null;
         notification_status: string;
       }>();
@@ -138,6 +139,11 @@ export default async function AdminPage() {
                 {i.monthly_budget_cents !== null && (
                   <p className="mt-2">
                     Monthly budget {budgetFormat.format(i.monthly_budget_cents / 100)}
+                  </p>
+                )}
+                {i.weekly_hours !== null && (
+                  <p className="mt-2">
+                    Estimated hours per week {i.weekly_hours}
                   </p>
                 )}
                 <p className="mt-4 whitespace-pre-wrap leading-7">

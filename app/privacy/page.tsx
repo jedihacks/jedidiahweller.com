@@ -24,8 +24,9 @@ export default function PrivacyPage() {
             <p className="mt-3">
               Inquiry forms send your name, email, organization, engagement
               type, and message to this website’s server. The fractional CTO
-              form also collects your monthly budget. Speaking inquiries can
-              include an event date and audience details.
+              form also collects your monthly budget and estimated hours per
+              week. Speaking inquiries can include an event date and audience
+              details.
               The site saves the submission in a private database hosted through
               Sites on Cloudflare and displays a reference number. The site
               owner can read your submission in an authenticated inbox. Google

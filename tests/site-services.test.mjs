@@ -16,6 +16,7 @@ const ctoInquiry = {
   kind: "Fractional CTO",
   organization: " Example Company ",
   monthlyBudget: "2750.15",
+  weeklyHours: 10.5,
 };
 
 test("fractional CTO inquiries require a company and valid monthly USD budget", () => {
@@ -29,6 +30,17 @@ test("fractional CTO inquiries require a company and valid monthly USD budget", 
   for (const monthlyBudget of [undefined, "", "-1", "1.001", "10000000.01", "1e3", "1,000", true]) {
     assert.throws(() => parseInquiry({ ...ctoInquiry, monthlyBudget }), /monthly budget/);
   }
+});
+
+test("only fractional CTO inquiries require weekly hours in half-hour increments", () => {
+  assert.equal(parseInquiry(ctoInquiry).weeklyHours, 10.5);
+  assert.equal(parseInquiry({ ...ctoInquiry, weeklyHours: ".5" }).weeklyHours, 0.5);
+  assert.equal(parseInquiry({ ...ctoInquiry, weeklyHours: "12.50" }).weeklyHours, 12.5);
+  assert.equal(parseInquiry({ ...ctoInquiry, weeklyHours: 168 }).weeklyHours, 168);
+  for (const weeklyHours of [undefined, "", 0, -1, 1.25, 168.5, true, Infinity, "0x10"]) {
+    assert.throws(() => parseInquiry({ ...ctoInquiry, weeklyHours }), /hours per week/);
+  }
+  assert.equal(parseInquiry({ ...valid, weeklyHours: "unrelated" }).weeklyHours, null);
 });
 
 test("only fractional CTO inquiries store allowed campaign values when permitted", () => {
