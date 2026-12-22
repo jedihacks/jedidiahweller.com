@@ -1004,6 +1004,24 @@ a {
   justify-items: start;
   gap: 1.4rem;
 }
+.contact-page .contact-panel fieldset {
+  gap: 1rem;
+}
+@media (min-width: 901px) {
+  .contact-page {
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+  }
+  #contact-form {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+@media (max-width: 900px) {
+  .contact-page .contact-links {
+    margin-top: 0;
+  }
+}
 .contact-panel fieldset > div,
 .contact-panel .field-label {
   width: 100%;
@@ -1041,6 +1059,12 @@ a {
   flex: auto;
   text-align: center;
   cursor: pointer;
+}
+@media (max-width: 540px) {
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .topics input {
   position: absolute;

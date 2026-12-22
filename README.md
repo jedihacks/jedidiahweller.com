@@ -13,7 +13,7 @@ The production personal website for Jedidiah Weller, built with Next.js, TypeScr
 - `/about/` — biography and operating philosophy
 - `/ventures/` — OpenForge, Startup Wars, and Summon Worlds
 - `/ventures/summon-worlds/` — Summon Worlds venture profile
-- `/contact/` — consulting, speaking and general inquiries
+- `/contact/` — fractional CTO inquiries by default, with consulting, speaking and general options
 - `/blog/` — essays and interactive tools
 - `/blog/ai-llm-cost-comparison/` — AI economics essay and cost/ROI calculator
 - `/privacy/` — privacy disclosure
@@ -82,9 +82,9 @@ Google Analytics and local aggregate event counting run by default unless the vi
 
 ### Fractional CTO campaign
 
-Use the non-www landing URL `https://jedidiahweller.com/fractional-cto/`. The campaign-level template is `{lpurl}` and its suffix is `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id={campaignid}&utm_term={keyword}&utm_content={creative}`. Keep keys unique. The site intentionally ignores ambiguous repeated values. Test the expanded URL after changing any shared template. Dedicated, unindexed sitelink paths under the CTO page are `engagements/`, `first-month/`, `experience/` and `inquiry/`. All four use the same inquiry form.
+Use `https://jedidiahweller.com/` for the main ad. Work With Me opens `/contact/` with Fractional CTO selected. The campaign-level template is `{lpurl}` and its suffix is `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id={campaignid}&utm_term={keyword}&utm_content={creative}`. Keep keys unique. The site intentionally ignores ambiguous repeated values. Test the expanded URL after changing any shared template. Dedicated, unindexed sitelink paths under `/fractional-cto/` are `engagements/`, `first-month/`, `experience/` and `inquiry/`. All four use the same inquiry form.
 
-General analytics is opt-out. Google Ads measurement is opt-in, limited to CTO routes, and kept separate from personalization. Only opted-in CTO visits can send validated Google click IDs to Google or retain them with a private inquiry. For those visitors the site retains campaign data in the browser for seven days for private return-visit attribution. It never replays an old click as a fresh visit. Opt-outs, Do Not Track and Global Privacy Control override optional tracking. Never add personal or form data to advertising URLs. GA4 gets fixed campaign labels and the successful `fractional_cto_lead` event. Do not add a second native Ads conversion for the same lead.
+General analytics is opt-out. Google Ads measurement is opt-in on the homepage, contact page and fractional CTO pages. Personalization stays off. Only opted-in visits can send validated Google click IDs to Google or retain them with a private CTO inquiry. For those visitors the site retains campaign data in the browser for seven days for private return-visit attribution. It never replays an old click as a fresh visit. Opt-outs, Do Not Track and Global Privacy Control override optional tracking. Never add personal or form data to advertising URLs. GA4 gets fixed campaign labels and the successful `fractional_cto_lead` event. Do not add a second native Ads conversion for the same lead.
 
 Budget and hours are separate estimates. Either can be explicitly unknown. The notification queue formats both in the authenticated response for the existing private mailer. The original message stays intact, and click identifiers stay out of email.
 

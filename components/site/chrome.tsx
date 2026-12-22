@@ -20,6 +20,7 @@ const navigation = [
   ["/about/", "About"],
 ];
 const fractionalCtoPath = /^\/fractional-cto(?:\/|$)/;
+const contactPath = /^\/contact\/?$/;
 
 function Wordmark() {
   return (
@@ -126,7 +127,7 @@ export function SiteHeader() {
               aria-controls="services"
               onClick={() => setWork(!work)}
             >
-              Work With Me{" "}
+              Services{" "}
               <svg
                 width="15"
                 height="15"
@@ -174,6 +175,14 @@ export function SiteHeader() {
             <a className="button schedule" href="#cto-inquiry">
               Request a CTO Call
             </a>
+          ) : path === "/" ? (
+            <Link className="button schedule" href="/contact/">
+              Work With Me
+            </Link>
+          ) : contactPath.test(path) ? (
+            <a className="button schedule" href="#contact-form">
+              Contact form
+            </a>
           ) : (
             <a className="button schedule" href={booking}>
               <Calendar /> Schedule a Call
@@ -186,7 +195,8 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const fractionalCto = fractionalCtoPath.test(usePathname());
+  const path = usePathname();
+  const fractionalCto = fractionalCtoPath.test(path);
   return (
     <footer className="site-foot">
       <Container>
@@ -229,7 +239,9 @@ export function SiteFooter() {
             <a href={resume} download>
               Download résumé
             </a>
-            {!fractionalCto && <a href={booking}>Schedule a call</a>}
+            {!fractionalCto && path !== "/" && !contactPath.test(path) && (
+              <a href={booking}>Schedule a call</a>
+            )}
           </div>
         </div>
         <div className="fine">

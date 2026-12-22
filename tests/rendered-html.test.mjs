@@ -55,7 +55,7 @@ const pages = [
   ["/about/", "About Jedidiah Weller"],
   ["/ventures/", "Ventures — OpenForge, Startup Wars, and Summon Worlds"],
   ["/ventures/summon-worlds/", "Summon Worlds Case Study | Jedidiah Weller"],
-  ["/contact/", "Contact Jedidiah Weller | Consulting &amp; Speaking"],
+  ["/contact/", "Contact Jedidiah Weller | Fractional CTO"],
   ["/blog/", "Insights — AI, Product &amp; Engineering | Jedidiah Weller"],
   [
     "/blog/ai-llm-cost-comparison/",
@@ -225,7 +225,7 @@ test("AI essay renders indexable content, formulas, canonical sharing, and autho
 
 test("inquiry and owner inbox expose honest receipt and protected access", async () => {
   const contact = await (await render("/contact/")).text();
-  assert.match(contact, /Send inquiry/);
+  assert.match(contact, /Send CTO inquiry/);
   assert.doesNotMatch(contact, /Prepare inquiry email/);
   const admin = await (await render("/admin/")).text();
   assert.match(admin, /Sign in with ChatGPT/);
@@ -293,7 +293,7 @@ test("public routes, downloads and client code keep owner addresses private", as
     );
     assert.equal(
       /href="https:\/\/calendar\.app\.google\//.test(html),
-      path !== "/fractional-cto/",
+      !["/", "/fractional-cto/", "/contact/"].includes(path),
       path,
     );
     for (const entry of html.matchAll(
@@ -338,12 +338,35 @@ test("public routes, downloads and client code keep owner addresses private", as
   }
 });
 
+test("homepage calls to action go straight to the CTO form on contact", async () => {
+  const home = await (await render("/")).text();
+  const buttons = [...home.matchAll(/<a\b[^>]*>Work With Me<\/a>/g)];
+  assert.equal(buttons.length, 3);
+  for (const [link] of buttons) assert.match(link, /href="\/contact\/"/);
+  const contact = await (await render("/contact/")).text();
+  const form = contact.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  assert.match(form, /data-cto-inquiry="true"/);
+  assert.match(form, /<input\b(?=[^>]*checked)(?=[^>]*value="Fractional CTO")/);
+  assert.match(form, /What would you like to accomplish\?/);
+  assert.equal([...form.matchAll(/Not sure yet/g)].length, 2);
+  for (const field of ["name", "email", "organization", "message", "monthlyBudget", "weeklyHours"]) {
+    assert.match(form, new RegExp(`<(?:input|textarea)\\b(?=[^>]*name="${field}")(?=[^>]*required)`));
+  }
+  for (const topic of ["general", "hire", "speaking"]) {
+    const other = await (await render("/contact/?topic=" + topic)).text();
+    assert.match(other, /Send inquiry/);
+    assert.doesNotMatch(other, /data-cto-inquiry=|name="(?:monthlyBudget|weeklyHours)"/);
+  }
+});
+
 test("contact paths, service schemas, and inquiry errors", async () => {
   const hire = await (await render("/contact/")).text();
   for (const label of [
-    "Hire Me",
-    "Book Me to Speak",
-    "Get in Touch",
+    "Fractional CTO",
+    "Consulting",
+    "Speaking",
+    "Other",
     "Download my résumé",
     "Go Fractional",
   ])
@@ -416,8 +439,6 @@ test("the fractional CTO hero pairs a short introduction with the homepage portr
   }
   assert.equal([...form.matchAll(/Not sure yet/g)].length, 2);
   assert.doesNotMatch(form, /type="radio"/);
-  const contactHtml = await (await render("/contact/")).text();
-  assert.doesNotMatch(contactHtml, /name="weeklyHours"/);
 });
 
 let initializedDb;

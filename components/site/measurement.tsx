@@ -78,8 +78,10 @@ export function Measurement({
     };
     const input = (event: Event) => {
       if (!(event.target instanceof Element) || !analyticsAllowed()) return;
-      if (event.target.closest(".inquiry-trap")) return;
-      const form = event.target.closest<HTMLFormElement>("#cto-inquiry form");
+      if (event.target.closest('.inquiry-trap, [name="kind"]')) return;
+      const form = event.target.closest<HTMLFormElement>(
+        "form[data-cto-inquiry]",
+      );
       if (!form || started.has(form)) return;
       started.add(form);
       trackEvent("cto_form_start");
