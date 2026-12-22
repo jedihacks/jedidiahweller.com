@@ -95,7 +95,7 @@ test("canonical pages render one H1 with canonical metadata", async () => {
 
 test("the profile, byline and sharing cards use the local headshot", async () => {
   const article = "/blog/ai-llm-cost-comparison/";
-  for (const path of ["/", "/about/", article]) {
+  for (const path of ["/", "/about/", "/fractional-cto/", article]) {
     const html = await (await render(path)).text();
     const portrait = path === article ? "jedi-avatar" : "jedi-headshot";
     assert.match(
@@ -376,12 +376,15 @@ test("contact paths, service schemas, and inquiry errors", async () => {
   assert.doesNotMatch(await response.text(), /@|mailto/i);
 });
 
-test("the fractional CTO page keeps its headline and leads to a dedicated inquiry", async () => {
+test("the fractional CTO hero pairs a short introduction with the homepage portrait and inquiry link", async () => {
   const html = await (await render("/fractional-cto/")).text();
-  assert.match(
-    html,
-    /Technology leadership for companies that need an experienced CTO on a fractional basis\./,
-  );
+  const hero = html.match(/<section class="hero dark">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /<h1>Fractional <span>CTO\.<\/span><\/h1>/);
+  assert.match(hero, /<img[^>]+src="\/media\/jedi-headshot\.webp"/);
+  assert.match(hero, /href="#cto-inquiry">Request a CTO Call<\/a>/);
+  const intro = hero.match(/<p class="hero-deck">([^<]+)<\/p>/)?.[1];
+  assert.ok(intro && intro.trim().split(/\s+/).length <= 18);
   assert.match(html, /Chris Betz/);
   assert.match(html, /\$5,000 a month/);
   assert.equal([...html.matchAll(/id="cto-inquiry"/g)].length, 1);

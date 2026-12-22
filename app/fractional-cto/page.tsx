@@ -5,11 +5,11 @@ import {
   FAQ,
   Heading,
   Logos,
-  PageIntro,
   ServiceSchema,
   Structured,
 } from "@/components/site";
 import { FractionalCtoInquiryForm } from "@/components/site/inquiry-form";
+import { Portrait } from "@/components/site/portrait";
 import { Steps } from "@/components/site/services";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { services } from "@/lib/site-content";
@@ -82,15 +82,24 @@ const questions = [
 export default function CTO() {
   return (
     <main id="main-content">
-      <PageIntro
-        label={services[0].name}
-        title="Technology leadership for companies that need an experienced CTO on a fractional basis."
-      >
-        <p>{description}</p>
-        <div className="actions">
-          <ButtonLink href="#cto-inquiry">Request a CTO Call</ButtonLink>
-        </div>
-      </PageIntro>
+      <section className="hero dark">
+        <Container className="hero-inner">
+          <div className="hero-copy">
+            <p className="eyebrow">Jedidiah Weller</p>
+            <h1>
+              Fractional <span>CTO.</span>
+            </h1>
+            <p className="hero-deck">
+              I help founders set priorities, lead engineering teams and ship
+              their next release.
+            </p>
+            <div className="actions">
+              <ButtonLink href="#cto-inquiry">Request a CTO Call</ButtonLink>
+            </div>
+          </div>
+          <Portrait />
+        </Container>
+      </section>
       <ServiceSchema
         name={services[0].name}
         path={services[0].href}
