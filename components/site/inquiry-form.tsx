@@ -1,7 +1,12 @@
 "use client";
 import { useRef, useState, type FormEvent } from "react";
 import { readCampaignAttribution } from "@/lib/google-analytics";
-import { fractionalCtoInquiryKind, weeklyHoursRange } from "@/lib/inquiries";
+import {
+  fractionalCtoInquiryKind,
+  monthlyBudgetRange,
+  unsureEstimate,
+  weeklyHoursRange,
+} from "@/lib/inquiries";
 import { linkedIn } from "@/lib/site-content";
 import { trackEvent } from "./measurement";
 
@@ -30,6 +35,49 @@ export function FractionalCtoInquiryForm() {
   return <InquiryForm initialTopic="hire" fractionalCto />;
 }
 
+function EstimateField({
+  name,
+  label,
+  range,
+}: {
+  name: "monthlyBudget" | "weeklyHours";
+  label: string;
+  range: { min: number; max: number; step: number };
+}) {
+  const [unsure, setUnsure] = useState(false);
+  return (
+    <div className="min-w-0">
+      <label className="field-label">
+        {label}
+        <input
+          type="number"
+          name={name}
+          inputMode="decimal"
+          {...range}
+          disabled={unsure}
+          required={!unsure}
+          className="disabled:opacity-40"
+        />
+      </label>
+      {/* FormData omits the disabled amount or the unchecked alternative. */}
+      <label className="mt-1 flex min-h-10 w-fit cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          name={name}
+          value={unsureEstimate}
+          checked={unsure}
+          onChange={(event) => setUnsure(event.target.checked)}
+          className="size-4 accent-ink"
+        />
+        <span>
+          Not sure yet
+          <span className="sr-only"> about {label.toLowerCase()}</span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
 export function InquiryForm({
   initialTopic,
   fractionalCto = false,
@@ -52,8 +100,6 @@ export function InquiryForm({
       ? {
           ...data,
           kind: fractionalCtoInquiryKind,
-          monthlyBudget: Number(data.monthlyBudget),
-          weeklyHours: Number(data.weeklyHours),
           attribution: readCampaignAttribution(),
         }
       : data;
@@ -95,7 +141,11 @@ export function InquiryForm({
               records.
             </p>
             <p className="receipt">{receipt}</p>
-            <button type="button" className="text-link" onClick={() => setReceipt("")}>
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => setReceipt("")}
+            >
               Send another message
             </button>
           </>
@@ -110,7 +160,9 @@ export function InquiryForm({
         >
           <fieldset disabled={busy}>
             <legend className="sr-only">
-              {fractionalCto ? "Fractional CTO inquiry" : "What would you like to do?"}
+              {fractionalCto
+                ? "Fractional CTO inquiry"
+                : "What would you like to do?"}
             </legend>
             {!fractionalCto && (
               <div className="topics">
@@ -162,28 +214,16 @@ export function InquiryForm({
               </label>
               {fractionalCto && (
                 <>
-                  <label className="field-label">
-                    Monthly budget (USD)
-                    <input
-                      type="number"
-                      name="monthlyBudget"
-                      inputMode="decimal"
-                      min={0}
-                      max={10_000_000}
-                      step="0.01"
-                      required
-                    />
-                  </label>
-                  <label className="field-label">
-                    Estimated hours per week
-                    <input
-                      type="number"
-                      name="weeklyHours"
-                      inputMode="decimal"
-                      {...weeklyHoursRange}
-                      required
-                    />
-                  </label>
+                  <EstimateField
+                    label="Monthly budget (USD)"
+                    name="monthlyBudget"
+                    range={monthlyBudgetRange}
+                  />
+                  <EstimateField
+                    label="Estimated hours per week"
+                    name="weeklyHours"
+                    range={weeklyHoursRange}
+                  />
                 </>
               )}
               {topic === "speaking" && (
@@ -206,7 +246,9 @@ export function InquiryForm({
               </label>
             </div>
             <label className="field-label">
-              {fractionalCto ? "What would you like to accomplish?" : current.prompt}
+              {fractionalCto
+                ? "What would you like to accomplish?"
+                : current.prompt}
               <textarea
                 name="message"
                 placeholder={fractionalCto ? undefined : current.examples}
@@ -230,7 +272,11 @@ export function InquiryForm({
               </p>
             )}
             <button type="submit" className="button" disabled={busy}>
-              {busy ? "Sending…" : fractionalCto ? "Send CTO inquiry" : "Send inquiry"}
+              {busy
+                ? "Sending…"
+                : fractionalCto
+                  ? "Send CTO inquiry"
+                  : "Send inquiry"}
             </button>
             <noscript>
               Enable JavaScript to submit this form or{" "}

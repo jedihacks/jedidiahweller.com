@@ -76,7 +76,7 @@ const questions = [
   ],
   [
     "How do you price the work?",
-    "I scope the work around the decisions I’ll own, the time your team needs and the outputs we agree on. You’ll have a written scope and fee before we start.",
+    "My fee depends on the decisions I’ll own and the time your team needs. For example, suppose you’ve budgeted $5,000 a month and expect to need five hours a week. Would that cover reviewing a vendor’s plan and guiding the next release? I’ll estimate the time each task takes, explain what fits your budget and send a written scope and fee before we start.",
   ],
 ];
 export default function CTO() {
@@ -240,8 +240,10 @@ export default function CTO() {
           <div>
             <Heading label="Let’s talk">Let’s look at that decision.</Heading>
             <p className="lead">
-              Tell me what you’re building and where you need help. I’ll reply
-              by email to find a time for a 30-minute call.
+              Tell me what you’re building and where you need help. Rough
+              estimates are fine. We can work out the budget or weekly hours
+              together if you’re unsure. I’ll reply by email to find a time
+              for a 30-minute call.
             </p>
           </div>
           <FractionalCtoInquiryForm />

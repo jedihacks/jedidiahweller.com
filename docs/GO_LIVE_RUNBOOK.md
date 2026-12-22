@@ -1,7 +1,7 @@
 # Go-live runbook
 
 Status: live. Application publishing, DNS cutover, apex and `www` hostname
-validation, TLS provisioning, and production route verification completed on
+validation, TLS provisioning, and initial production route verification completed on
 2026-08-31.
 
 ## Production
@@ -9,8 +9,7 @@ validation, TLS provisioning, and production route verification completed on
 - Hosted deployment: `https://jedidiah-weller.openforge-2104.chatgpt.site`
 - Canonical domain: `https://jedidiahweller.com`
 - Canonical host policy: apex domain is primary; `www` redirects to apex.
-- Public routes: `/`, `/speaking/`, `/about/`, `/ventures/`,
-  `/ventures/summon-worlds/`, `/contact/`, and `/privacy/`.
+- Public routes are listed in `app/sitemap.ts`. Paid CTO landing variants are intentionally excluded.
 - Discovery routes: `/robots.txt` and `/sitemap.xml`.
 - Legacy route: `/profile/jedi/` permanently redirects to `/about/`.
 
@@ -80,3 +79,12 @@ emails each full submission to its owner. Reply-To uses the visitor’s address.
 If a notification is missing, check the inbox first, then review the
 script’s execution history and [notification setup](../README.md#contact-notifications).
 Keep recipient addresses, credentials and form contents out of public issue reports.
+
+
+## Fractional CTO release checks
+
+1. Keep the Search campaign paused. Confirm the four states, the dedicated GA4 goal and the exclusions list before any separately authorized launch.
+2. Test the campaign URL in Ads and check for one copy of each campaign key on the main page and each sitelink. Confirm the www redirect keeps query parameters.
+3. In a fresh browser verify the ad tag stays off until allowed. Inspect actual requests and the browser policy console after opting in. Check analytics-only, opt-out, GPC and DNT separately.
+4. Verify a validation error generates no lead. For a controlled inquiry use `utm_campaign=cto_release_qa` to label it as a test in the inbox. Check one stored receipt, the notification, one GA4 success event, and no direct duplicate Ads conversion.
+5. A manual test verifies delivery to Analytics. Google Ads attribution requires an eligible ad interaction. Do not click the live ad to generate a test conversion. Reconcile a genuine inquiry before expanding any separately authorized pilot.

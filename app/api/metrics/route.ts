@@ -3,6 +3,11 @@ import { sameOrigin } from "@/lib/inquiries";
 import { validMetric } from "@/lib/measurement";
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return new Response(null, { status: 403 });
+  if (request.headers.get("Sec-GPC") === "1" || request.headers.get("DNT") === "1")
+    return new Response(null, {
+      status: 204,
+      headers: { "Cache-Control": "no-store" },
+    });
   if (!request.headers.get("content-type")?.includes("application/json"))
     return new Response(null, { status: 415 });
   // Never accept financial inputs or arbitrary paths/labels in this endpoint.

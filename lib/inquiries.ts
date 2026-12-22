@@ -1,4 +1,6 @@
 export const fractionalCtoInquiryKind = "Fractional CTO";
+export const unsureEstimate = "unsure";
+export const monthlyBudgetRange = { min: 0.01, max: 10_000_000, step: 0.01 } as const;
 export const weeklyHoursRange = { min: 0.5, max: 168, step: 0.5 } as const;
 
 export const engagementTypes = [
@@ -49,6 +51,7 @@ export function readStoredInquiryAttribution(value: string | null) {
 }
 
 function parseMonthlyBudget(raw: unknown) {
+  if (raw === unsureEstimate) return null;
   const value =
     typeof raw === "string" || typeof raw === "number"
       ? String(raw).trim()
@@ -57,14 +60,15 @@ function parseMonthlyBudget(raw: unknown) {
   const cents = amount
     ? Number(amount[1]) * 100 + Number((amount[2] ?? "").padEnd(2, "0"))
     : NaN;
-  if (!value || !Number.isFinite(cents) || cents > 1_000_000_000)
+  if (!Number.isFinite(cents) || cents < 1 || cents > monthlyBudgetRange.max * 100)
     throw new Error(
-      "Enter a monthly budget from $0 to $10,000,000, using up to two decimal places.",
+      "Enter a monthly budget from $0.01 to $10,000,000 or select “Not sure yet”.",
     );
   return cents;
 }
 
 function parseWeeklyHours(raw: unknown) {
+  if (raw === unsureEstimate) return null;
   const value = typeof raw === "string" ? raw.trim() : raw;
   const hours =
     typeof value === "string" && /^(?:\d{1,3}(?:\.[05]0*)?|\.[05]0*)$/.test(value)
@@ -78,7 +82,7 @@ function parseWeeklyHours(raw: unknown) {
     !Number.isInteger(hours / step)
   )
     throw new Error(
-      `Enter hours per week from ${min} to ${max}, in half-hour increments.`,
+      `Enter hours per week from ${min} to ${max} in half-hour increments or select “Not sure yet”.`,
     );
   return hours;
 }

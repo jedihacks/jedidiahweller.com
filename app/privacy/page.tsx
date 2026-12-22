@@ -26,20 +26,20 @@ export default function PrivacyPage() {
               type, and message to this website’s server. The fractional CTO
               form also collects your monthly budget and estimated hours per
               week. Speaking inquiries can include an event date and audience
-              details.
-              The site saves the submission in a private database hosted through
-              Sites on Cloudflare and displays a reference number. The site
-              owner can read your submission in an authenticated inbox. Google
-              Apps Script emails the owner a notification and sets your email
-              address as the reply address so the owner can respond directly.
+              details. The site saves the submission in a private database
+              hosted through Sites on Cloudflare and displays a reference
+              number. The site owner can read your submission in an
+              authenticated inbox. Google Apps Script emails the owner a
+              notification and sets your email address as the reply address so
+              the owner can respond directly.
             </p>
             <p className="mt-3">
-              When optional analytics is enabled, the fractional CTO form can
-              attach campaign labels and ad click identifiers to the private
-              inquiry record so the site owner can see which campaigns bring
-              in inquiries. These identifiers are kept out of notification
-              emails. Turning off analytics stops campaign data from being
-              attached to future inquiries.
+              When analytics is on, a fractional CTO inquiry may include
+              campaign labels in the private inbox. Only visitors who also allow
+              ad measurement can have Google ad click identifiers attached to
+              their inquiry. These identifiers stay out of notification emails.
+              Turning off analytics stops campaign data from being attached to
+              future inquiries.
             </p>
             <p className="mt-3">
               Inquiry information is used to evaluate, respond to, and manage
@@ -63,18 +63,29 @@ export default function PrivacyPage() {
               You can opt out at any time using Privacy preferences in the
               footer. Previously saved opt-outs are preserved. The site stores
               aggregate counts by UTC day, page, and action. Events include page
-              views, calculator edits, exports and shares, contact clicks,
-              speaker-kit download clicks, and successful inquiry submissions.
+              views, calculator edits, exports and shares, contact clicks, CTO
+              form starts, speaker-kit downloads and successful inquiries.
               First-party count events contain no visitor IDs, cookies, form
               details, financial inputs, URL query strings, or referrers. These
               counts do not identify unique people. Google Analytics uses
               analytics cookies to measure visits and engagement, and Google
-              receives technical request information. The site sends page
-              locations with query strings removed, retains only the referring
-              site’s domain, disables advertising personalization, and excludes
-              calculator values, inquiry fields, and ad click identifiers from
-              the events it sends to Google Analytics. Recognized campaign
-              labels can be sent as separate analytics fields.
+              receives technical request information. The site sends page paths,
+              recognized campaign labels and the referring site’s domain. It
+              excludes raw queries, calculator values and inquiry fields from
+              analytics events.
+            </p>
+            <h2 className="mt-6 text-2xl font-black">
+              Optional ad measurement
+            </h2>
+            <p className="mt-3">
+              Ad measurement is off by default. If you allow it, Google
+              Analytics and Google Ads can use advertising cookies and validated
+              Google click identifiers on the fractional CTO pages to link ad
+              clicks to inquiries. Ad personalization stays off. The site keeps
+              campaign details in your browser’s local storage for up to seven
+              days of return-visit attribution. Expired details are ignored and
+              removed on your next visit. Turning off ad measurement clears
+              these details and stops future click matching.
             </p>
             <p className="mt-3">
               Your preference is stored in this browser’s local storage. Do Not
@@ -82,9 +93,7 @@ export default function PrivacyPage() {
               <Link href="/measurement/" className="underline">
                 Change your preference and read the measurement details
               </Link>
-              . With optional measurement on, the fractional CTO page loads
-              the Google Ads tag with advertising cookies and personalization
-              disabled. See{" "}
+              . See{" "}
               <a
                 href="https://policies.google.com/privacy"
                 className="underline"

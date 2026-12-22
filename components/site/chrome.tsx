@@ -19,11 +19,11 @@ const navigation = [
   ["/blog/", "Insights"],
   ["/about/", "About"],
 ];
-const fractionalCtoPath = /^\/fractional-cto\/?$/;
+const fractionalCtoPath = /^\/fractional-cto(?:\/|$)/;
 
 function Wordmark() {
   return (
-    <Link href="/" className="wordmark" aria-label="Jedidiah Weller home">
+    <Link href="/" className="wordmark" aria-label="JEDI. Jedidiah Weller home">
       JEDI<span>.</span>
     </Link>
   );

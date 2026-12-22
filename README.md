@@ -62,7 +62,7 @@ Article metadata lives in `lib/blog.ts`; calculator formulas and illustrative sc
 
 ## Inquiries, measurement, and owner inbox
 
-The contact form POSTs to `/api/inquiry/`. Valid submissions are stored in D1 before a receipt is returned; a honeypot, bounded payload, same-origin guard, and persistent five-per-hour IP-hash limit protect the public endpoint. `/admin/` requires dispatch-owned ChatGPT identity plus the exact `SITE_OWNER_EMAIL` runtime allowlist. It displays the latest 100 inquiries and 28 days of first-party event counts from visitors who have not opted out. Keep this route private and out of the sitemap.
+The contact form POSTs to `/api/inquiry/`. Valid submissions are stored in D1 before a receipt is returned; a honeypot, bounded payload, same-origin guard, and persistent five-per-hour IP-hash limit protect the public endpoint. `/admin/` requires dispatch-owned ChatGPT identity plus the exact `SITE_OWNER_EMAIL` runtime allowlist. It displays a paginated inbox and 28 days of first-party event counts from visitors who have not opted out. Keep this route private and out of the sitemap.
 
 Sites provisions the `DB` binding declared in `.openai/hosting.json` and applies the schema-only migrations in `drizzle/`. Generate changes with `npm run db:generate`; do not edit deployed migrations. For local preview, build and apply each new migration with `npx wrangler d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/<migration>.sql`.
 
@@ -80,7 +80,15 @@ The database stores each new submission with status `queued`. The private script
 
 Google Analytics and local aggregate event counting run by default unless the visitor opts out. Existing saved opt-outs, Do Not Track, and Global Privacy Control remain effective. GA enhanced measurement is off. The app sends explicit sanitized page events (referrer domain only) and uses `generate_lead` for contact inquiries and `fractional_cto_lead` for accepted CTO inquiries. Never send form values, calculator inputs, raw URL queries, or full referrer URLs to Analytics. Visitors manage their analytics preference at `/measurement/`.
 
-Use the apex landing URL `https://jedidiahweller.com/fractional-cto/` with `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto` for the CTO Search campaign. Google Analytics receives the fixed campaign labels. When optional analytics is on, validated campaign tags and Google click IDs can also be saved with the accepted inquiry in the private inbox. The inbox shows the monthly USD budget, estimated hours per week, and attribution. The notification email links to that record.
+### Fractional CTO campaign
+
+Use the non-www landing URL `https://jedidiahweller.com/fractional-cto/`. The campaign-level template is `{lpurl}` and its suffix is `utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id={campaignid}&utm_term={keyword}&utm_content={creative}`. Keep keys unique. The site intentionally ignores ambiguous repeated values. Test the expanded URL after changing any shared template. Dedicated, unindexed sitelink paths under the CTO page are `engagements/`, `first-month/`, `experience/` and `inquiry/`. All four use the same inquiry form.
+
+General analytics is opt-out. Google Ads measurement is opt-in, limited to CTO routes, and kept separate from personalization. Only opted-in CTO visits can send validated Google click IDs to Google or retain them with a private inquiry. For those visitors the site retains campaign data in the browser for seven days for private return-visit attribution. It never replays an old click as a fresh visit. Opt-outs, Do Not Track and Global Privacy Control override optional tracking. Never add personal or form data to advertising URLs. GA4 gets fixed campaign labels and the successful `fractional_cto_lead` event. Do not add a second native Ads conversion for the same lead.
+
+Budget and hours are separate estimates. Either can be explicitly unknown. The notification queue formats both in the authenticated response for the existing private mailer. The original message stays intact, and click identifiers stay out of email.
+
+On the owner dashboard, mark each receipt as it progresses or exclude tests, spam and duplicates. Prior QA receipts and the reserved `cto_release_qa` campaign are excluded by default. Choose a month and enter that campaign’s ad spend plus any other acquisition costs. The report groups by inquiry month in Eastern time, counts only the four matching campaign tags in the paid cohort and leaves unmeasurable costs blank. Site tags alone cannot prove a billable click. Reconcile against Google Ads before treating estimates as actual acquisition costs.
 
 CI runs on PRs and pushes to `master`: type checking, financial and service tests, the production build, and rendered-route checks. It deliberately contains no hosting or email credentials.
 

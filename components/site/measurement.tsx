@@ -1,16 +1,19 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { booking } from "@/lib/site-content";
 import { usePathname } from "next/navigation";
 import {
   analyticsAllowed,
+  ctoPage,
+  preferences,
   startAnalytics,
   sendAnalyticsEvent,
   stopAnalytics,
   setAnalyticsPreference,
+  watchPreferences,
 } from "@/lib/google-analytics";
 import { metricEvents } from "@/lib/measurement";
-const key = "jedi-usage-counts";
+
 export function trackEvent(event: (typeof metricEvents)[number]) {
   if (!analyticsAllowed() || window.location.pathname.startsWith("/admin"))
     return;
@@ -23,6 +26,7 @@ export function trackEvent(event: (typeof metricEvents)[number]) {
     keepalive: true,
   }).catch(() => {});
 }
+
 export function Measurement({
   settings = false,
   googleId = "",
@@ -30,80 +34,69 @@ export function Measurement({
   settings?: boolean;
   googleId?: string;
 }) {
-  const [choice, setChoice] = useState<string | null>("loading");
+  const [choice, setChoice] = useState<ReturnType<typeof preferences> | null>(
+    null,
+  );
   const path = usePathname();
-  const [enabled, setEnabled] = useState<boolean | null>(null);
+  const viewed = useRef<string | null>(null);
   useEffect(() => {
     const sync = () => {
-      try {
-        setChoice(window.jediAnalyticsChoice ?? localStorage.getItem(key));
-      } catch {
-        setChoice("no");
+      const state = preferences();
+      setChoice(state);
+      // The root instance owns the tag. The settings panel only changes
+      // preferences, even when both components are rendered on the same page.
+      if (settings) return;
+      if (viewed.current !== path) viewed.current = null;
+      if (!state.enabled || path.startsWith("/admin")) {
+        stopAnalytics();
+        return;
       }
-      const allowed = analyticsAllowed();
-      setEnabled(allowed);
-      if (!allowed) stopAnalytics();
-    };
-    const storage = (event: StorageEvent) => {
-      if (event.key !== key && event.key !== null) return;
-      window.jediAnalyticsChoice = null;
-      sync();
-      if (!settings && analyticsAllowed()) {
-        startAnalytics(googleId);
+      startAnalytics(googleId);
+      if (viewed.current === null) {
+        viewed.current = path;
         trackEvent("page_view");
       }
     };
     sync();
-    window.addEventListener("storage", storage);
-    window.addEventListener("jedi-analytics-preference", sync);
-    return () => {
-      window.removeEventListener("storage", storage);
-      window.removeEventListener("jedi-analytics-preference", sync);
-    };
-  }, [settings, googleId]);
-  useEffect(() => {
-    if (settings) return;
-    if (path.startsWith("/admin")) {
-      stopAnalytics();
-      return;
-    }
-    startAnalytics(googleId);
-    trackEvent("page_view");
+    return watchPreferences(sync);
   }, [path, settings, googleId]);
+
   useEffect(() => {
     if (settings) return;
-    const click = (e: MouseEvent) => {
-      const link = (e.target as Element)?.closest?.("a");
-      if (!link) return;
-      const href = link.getAttribute("href") || "";
-      if (href.startsWith("/contact") || href === booking)
+    const started = new WeakSet<HTMLFormElement>();
+    const click = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const href = event.target.closest("a")?.getAttribute("href") || "";
+      if (
+        href.startsWith("/contact") ||
+        href === booking ||
+        href.endsWith("#cto-inquiry") ||
+        href === "/fractional-cto/inquiry/"
+      )
         trackEvent("contact_click");
       if (href.includes("speaker-kit.pdf")) trackEvent("speaker_kit_download");
     };
+    const input = (event: Event) => {
+      if (!(event.target instanceof Element) || !analyticsAllowed()) return;
+      if (event.target.closest(".inquiry-trap")) return;
+      const form = event.target.closest<HTMLFormElement>("#cto-inquiry form");
+      if (!form || started.has(form)) return;
+      started.add(form);
+      trackEvent("cto_form_start");
+    };
     document.addEventListener("click", click);
-    return () => document.removeEventListener("click", click);
+    document.addEventListener("input", input);
+    return () => {
+      document.removeEventListener("click", click);
+      document.removeEventListener("input", input);
+    };
   }, [settings]);
-  function choose(value: "yes" | "no") {
-    setAnalyticsPreference(value);
-    setChoice(value);
-    setEnabled(analyticsAllowed());
-    if (value === "yes") {
-      startAnalytics(
-        googleId ||
-          (document
-            .querySelector("[data-google-analytics]")
-            ?.getAttribute("data-google-analytics") ??
-            ""),
-      );
-      trackEvent("page_view");
-    } else {
-      stopAnalytics();
-    }
-  }
+
+  const showAds = settings || ctoPage(path);
   if (
     !settings &&
-    (choice !== null ||
-      enabled !== true ||
+    (!choice?.enabled ||
+      (choice.analyticsChosen && (!showAds || choice.adsChosen)) ||
       path.startsWith("/admin") ||
       path.startsWith("/measurement"))
   )
@@ -115,24 +108,51 @@ export function Measurement({
       aria-label="Analytics preferences"
     >
       <p>
-        Google Analytics cookies and anonymous site counts are on by default.{" "}
+        Analytics cookies and site counts are on by default.{" "}
+        {showAds &&
+          "Optional Google Ads cookies link ad clicks to CTO inquiries. "}
         {!settings && <a href="/measurement/">Privacy preferences</a>}
       </p>
-      <div>
-        <button type="button" onClick={() => choose("no")}>
-          Opt out{settings && enabled === false ? " · selected" : ""}
+      <div
+        className={
+          settings
+            ? ""
+            : "justify-center max-sm:w-full max-sm:gap-1! max-sm:items-stretch! max-sm:[&>button]:px-1! max-sm:[&>button]:flex-auto"
+        }
+      >
+        <button type="button" onClick={() => setAnalyticsPreference("no")}>
+          Opt out
         </button>
-        <button type="button" onClick={() => choose("yes")}>
-          Keep analytics on{settings && enabled === true ? " · selected" : ""}
+        <button
+          type="button"
+          disabled={choice?.privacySignal}
+          onClick={() =>
+            setAnalyticsPreference("yes", showAds ? "no" : undefined)
+          }
+        >
+          {showAds ? "Analytics only" : "Keep analytics on"}
         </button>
+        {showAds && (
+          <button
+            type="button"
+            disabled={choice?.privacySignal}
+            onClick={() => setAnalyticsPreference("yes", "yes")}
+          >
+            Allow ad measurement
+          </button>
+        )}
       </div>
       {settings && (
         <p role="status">
-          {enabled === null
+          {!choice
             ? "Loading your preference…"
-            : enabled
-              ? "Analytics is on. You can opt out at any time. Do Not Track and Global Privacy Control override this preference."
-              : "Analytics is off on this browser. Saved opt-outs and browser privacy signals are respected."}
+            : choice.privacySignal
+              ? "This browser blocks measurement. Global Privacy Control, Do Not Track and browser storage settings take priority."
+              : !choice.enabled
+                ? "Analytics and ad measurement are off."
+                : choice.adMeasurement
+                  ? "Analytics and ad measurement are on. Ad personalization stays off."
+                  : "Analytics is on. Ad measurement is off."}
         </p>
       )}
     </aside>
