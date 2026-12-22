@@ -82,8 +82,9 @@ export default function PrivacyPage() {
               <Link href="/measurement/" className="underline">
                 Change your preference and read the measurement details
               </Link>
-              . Google Analytics is configured for this site. Advertising tags
-              and Meta Pixel are not configured. See{" "}
+              . With optional measurement on, the fractional CTO page loads
+              the Google Ads tag with advertising cookies and personalization
+              disabled. See{" "}
               <a
                 href="https://policies.google.com/privacy"
                 className="underline"

@@ -114,9 +114,27 @@ test('analytics respects opt-outs and separates campaign details from private in
   assert.equal(commands.at(-1)[2].ad_storage, 'denied');
   assert.equal(commands.at(-1)[2].ad_user_data, 'denied');
   assert.equal(commands.at(-1)[2].ad_personalization, 'denied');
+  assert.equal(commands.some(command => command[1] === 'AW-803972020'), false);
   sendAnalyticsEvent('page_view');assert.equal(commands.at(-1)[2].page_referrer,'https://example.com/');assert.equal(commands.at(-1)[2].page_location,'https://jedidiahweller.com/speaking/');
   win.location.pathname = '/fractional-cto/';
   win.location.search = '?utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id=123456&utm_term=hire+fractional+cto&gclid=private-click-id&gbraid=first&gbraid=duplicate&email=lead@example.test&budget=5000';
+  nav.globalPrivacyControl = true;
+  startAnalytics('G-TEST');
+  assert.equal(commands.some(command => command[1] === 'AW-803972020'), false);
+  nav.globalPrivacyControl = false;
+  startAnalytics('G-TEST');
+  startAnalytics('G-TEST');
+  assert.deepEqual(commands.filter(command => command[1] === 'AW-803972020'), [
+   ['config', 'AW-803972020', {
+    groups: 'ads',
+    send_page_view: false,
+    page_location: 'https://jedidiahweller.com/fractional-cto/',
+    page_referrer: 'https://example.com/',
+    allow_ad_personalization_signals: false,
+    restricted_data_processing: true,
+   }],
+  ]);
+  assert.equal(scripts.length, 0, 'loading Ads uses the existing Google tag');
   assert.deepEqual(readCampaignAttribution(), {
    gclid: 'private-click-id',
    utm_source: 'google',
@@ -149,6 +167,23 @@ test('analytics respects opt-outs and separates campaign details from private in
   assert.equal(readCampaignAttribution(), undefined);
   nav.globalPrivacyControl = false;
   assert.equal(readCampaignAttribution(), undefined, 'the prior campaign cannot survive a privacy signal');
+  win.gtag = undefined;
+  win.jediAdsConfigured = undefined;
+  startAnalytics('G-TEST');
+  const queued = win.dataLayer.map(command => Array.from(command));
+  assert.deepEqual(queued[0], ['consent', 'default', {
+   analytics_storage: 'granted', ad_storage: 'denied',
+   ad_user_data: 'denied', ad_personalization: 'denied',
+  }]);
+  assert.deepEqual(queued[1], ['set', 'ads_data_redaction', true]);
+  assert.deepEqual(
+   queued.filter(command => command[0] === 'config').map(command => command[1]),
+   ['G-TEST', 'AW-803972020'],
+  );
+  assert.deepEqual(
+   scripts.map(script => script.src),
+   ['https://www.googletagmanager.com/gtag/js?id=G-TEST'],
+  );
   unavailable=true;setAnalyticsPreference('no');assert.equal(analyticsAllowed(),false,'opt-out holds even when storage fails');
  } finally { for(const name of names){const descriptor=original.get(name);if(descriptor)Object.defineProperty(globalThis,name,descriptor);else delete globalThis[name];} }
 });

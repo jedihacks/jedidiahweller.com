@@ -3,6 +3,7 @@ declare global {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     jediGaId?: string;
+    jediAdsConfigured?: boolean;
     jediAnalyticsChoice?: "yes" | "no" | null;
     [key: `ga-disable-${string}`]: boolean | undefined;
   }
@@ -99,6 +100,26 @@ function referrerOrigin() {
     return "";
   }
 }
+function configureCtoAdsTag() {
+  const w = window;
+  if (
+    !w.gtag ||
+    w.jediAdsConfigured ||
+    w.location.pathname.replace(/\/$/, "") !== "/fractional-cto"
+  )
+    return;
+
+  w.gtag("config", "AW-803972020", {
+    groups: "ads",
+    send_page_view: false,
+    page_location: location.origin + location.pathname,
+    page_referrer: referrerOrigin(),
+    allow_ad_personalization_signals: false,
+    restricted_data_processing: true,
+  });
+  w.jediAdsConfigured = true;
+}
+
 export function startAnalytics(id: string) {
   if (
     !/^G-[A-Z0-9]+$/.test(id) ||
@@ -116,6 +137,7 @@ export function startAnalytics(id: string) {
       ad_user_data: "denied",
       ad_personalization: "denied",
     });
+    configureCtoAdsTag();
     return;
   }
   w.dataLayer = w.dataLayer || [];
@@ -138,6 +160,7 @@ export function startAnalytics(id: string) {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
   });
+  configureCtoAdsTag();
   const script = document.createElement("script");
   script.async = true;
   script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
