@@ -29,7 +29,7 @@ export const metadata = pageMetadata(
 const impact = [
   ["20M", "+", "Users served across products"],
   ["~80", "%", "Internal workflows automated"],
-  ["12,000", "+", "Learners on Startup Wars"],
+  ["2", "×", "Weekly bookings at Schedulicity"],
   ["12", " Years", "Leading software teams"],
 ];
 const quotes = [

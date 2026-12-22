@@ -65,6 +65,16 @@ const pages = [
   ["/privacy/", "Privacy — Jedidiah Weller"],
 ];
 
+test("the homepage highlights client results and keeps learner counts in the case study", async () => {
+  const home = await (await render("/")).text();
+  const impact = home.match(/<section class="impact"[\s\S]*?<\/section>/)?.[0];
+  assert.match(impact, /Weekly bookings at Schedulicity<\/dt><dd>2<span>×/);
+  assert.match(home, /Course setup, billing and publishing in one workflow/);
+  assert.doesNotMatch(home, /12,000\+? learners|Learners on Startup Wars/i);
+  const study = await (await render("/ventures/startup-wars/")).text();
+  assert.match(study, /12,000\+ learners/);
+});
+
 test("canonical pages render one H1 with canonical metadata", async () => {
   for (const [path, title] of pages) {
     const response = await render(path);
