@@ -138,7 +138,13 @@ test("CSP permits the Google Ads request and image fallback without opening all 
   const policy = response.headers.get("content-security-policy") || "";
   for (const directive of ["connect-src", "img-src"]) {
     const rule = policy.split(";").map(v => v.trim()).find(v => v.startsWith(directive + " "));
-    assert.ok(rule?.split(" ").includes("https://pagead2.googlesyndication.com"));
+    for (const required of [
+      "https://pagead2.googlesyndication.com",
+      "https://www.google.com",
+      "https://*.google-analytics.com",
+      "https://analytics.google.com",
+      "https://*.analytics.google.com",
+    ]) assert.ok(rule?.split(" ").includes(required), required);
     assert.doesNotMatch(rule, / (?:https:|\*)(?: |$)/);
   }
   assert.match(policy, /frame-ancestors 'self'/);

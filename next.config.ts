@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const measurementHosts = [
   "https://www.googletagmanager.com",
   "https://*.google-analytics.com",
+  "https://analytics.google.com",
+  "https://*.analytics.google.com",
   "https://pagead2.googlesyndication.com",
   "https://googleads.g.doubleclick.net",
   "https://www.googleadservices.com",
