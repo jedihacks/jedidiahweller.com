@@ -22,6 +22,27 @@
       "when": 1797595869438,
       "tag": "0002_inquiry_notification_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797939084584,
+      "tag": "0003_fractional_cto_inquiries",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797944938361,
+      "tag": "0004_fractional_cto_weekly_hours",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797948834395,
+      "tag": "0005_cto_outcomes",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ]),
   );
   dates.set(aiCostArticle.path, aiCostArticle.published);
-  return metricPaths.map((path) => ({
+  // Campaign destinations have their own analytics, but stay out of organic search.
+  const publicPaths = metricPaths.filter(
+    (path) => !path.startsWith("/fractional-cto/") || path === "/fractional-cto/",
+  );
+  return publicPaths.map((path) => ({
     url: siteUrl + path,
     lastModified: dates.get(path),
     changeFrequency: "monthly",

@@ -2,6 +2,7 @@ import {
   sqliteTable,
   text,
   integer,
+  real,
   primaryKey,
   index,
 } from "drizzle-orm/sqlite-core";
@@ -17,11 +18,16 @@ export const inquiries = sqliteTable(
     eventDate: text("event_date").notNull(),
     audience: text("audience").notNull(),
     message: text("message").notNull(),
+    monthlyBudgetCents: integer("monthly_budget_cents"),
+    weeklyHours: real("weekly_hours"),
+    attribution: text("attribution"),
+    leadStage: text("lead_stage").notNull().default("new"),
     notificationStatus: text("notification_status")
       .notNull()
       .default("pending"),
   },
   (t) => [
+    index("inquiries_by_date").on(t.createdAt, t.id),
     index("inquiries_notification_queue").on(
       t.notificationStatus,
       t.createdAt,
@@ -29,6 +35,11 @@ export const inquiries = sqliteTable(
     ),
   ],
 );
+export const ctoCosts = sqliteTable("cto_campaign_costs", {
+  month: text("month").primaryKey(),
+  spendCents: integer("spend_cents").notNull(),
+  otherCents: integer("other_cents"),
+});
 export const metrics = sqliteTable(
   "daily_metrics",
   {

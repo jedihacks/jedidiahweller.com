@@ -1,15 +1,22 @@
 import type { NextConfig } from "next";
+// Keep Google destinations explicit. Both fetch and the Ads image fallback
+// need access to the measurement endpoints.
+const measurementHosts = [
+  "https://www.googletagmanager.com",
+  "https://*.google-analytics.com",
+  "https://analytics.google.com",
+  "https://*.analytics.google.com",
+  "https://pagead2.googlesyndication.com",
+  "https://googleads.g.doubleclick.net",
+  "https://www.googleadservices.com",
+  "https://www.google.com",
+].join(" ");
+
 const nextConfig: NextConfig = {
   trailingSlash: true,
   htmlLimitedBots: /.*/,
   async redirects() {
     return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.jedidiahweller.com" }],
-        destination: "https://jedidiahweller.com/:path*",
-        permanent: true,
-      },
       { source: "/profile/jedi", destination: "/about/", permanent: true },
       { source: "/profile/jedi/", destination: "/about/", permanent: true },
     ];
@@ -35,8 +42,17 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://*.google-analytics.com https://www.googletagmanager.com; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+            value: [
+              "default-src 'self'",
+              `img-src 'self' data: ${measurementHosts}`,
+              "style-src 'self' 'unsafe-inline'",
+              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+              "frame-src https://www.youtube-nocookie.com https://www.googletagmanager.com",
+              `connect-src 'self' ${measurementHosts} https://ad.doubleclick.net`,
+              "base-uri 'self'",
+              "form-action 'self'",
+              "frame-ancestors 'self'",
+            ].join("; "),
           },
         ],
       },

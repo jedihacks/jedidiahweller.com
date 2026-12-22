@@ -1,13 +1,16 @@
 import Link from "next/link";
 import {
+  ButtonLink,
   Container,
-  Cta,
   FAQ,
   Heading,
   Logos,
+  PageIntro,
+  ServiceSchema,
   Structured,
 } from "@/components/site";
-import { ServiceIntro, Steps } from "@/components/site/services";
+import { FractionalCtoInquiryForm } from "@/components/site/inquiry-form";
+import { Steps } from "@/components/site/services";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 import { services } from "@/lib/site-content";
 
@@ -73,18 +76,42 @@ const questions = [
   ],
   [
     "How do you price the work?",
-    "I scope the work around the decisions I’ll own, the time your team needs and the outputs we agree on. You’ll have a written scope and fee before we start.",
+    "My fee depends on the decisions I’ll own and the time your team needs. For example, suppose you’ve budgeted $5,000 a month and expect to need five hours a week. Would that cover reviewing a vendor’s plan and guiding the next release? I’ll estimate the time each task takes, explain what fits your budget and send a written scope and fee before we start.",
   ],
 ];
 export default function CTO() {
   return (
     <main id="main-content">
-      <ServiceIntro
-        index={0}
+      <PageIntro
+        label={services[0].name}
         title="Technology leadership for companies that need an experienced CTO on a fractional basis."
+      >
+        <p>{description}</p>
+        <div className="actions">
+          <ButtonLink href="#cto-inquiry">Request a CTO Call</ButtonLink>
+        </div>
+      </PageIntro>
+      <ServiceSchema
+        name={services[0].name}
+        path={services[0].href}
         description={description}
       />
       <Logos />
+      <section className="cto-testimonial" aria-label="Client testimonial">
+        <Container className="quotes">
+          <figure>
+            <blockquote>
+              “Jedi &amp; team delivered high-caliber products that adhered to
+              strict healthcare compliance requirements. Three years later, the
+              work they did remains functional and in-use.”
+            </blockquote>
+            <figcaption>
+              <strong>Chris Betz</strong>
+              CTO, New Ocean Health Solutions
+            </figcaption>
+          </figure>
+        </Container>
+      </section>
       <section className="band paper">
         <Container className="split top">
           <div>
@@ -203,7 +230,25 @@ export default function CTO() {
         </Container>
       </section>
       <FAQ questions={questions} />
-      <Cta title="Let’s look at that decision." />
+      <section
+        id="cto-inquiry"
+        className="band paper"
+        aria-label="Fractional CTO inquiry"
+        tabIndex={-1}
+      >
+        <Container className="contact-grid">
+          <div>
+            <Heading label="Let’s talk">Let’s look at that decision.</Heading>
+            <p className="lead">
+              Tell me what you’re building and where you need help. Rough
+              estimates are fine. We can work out the budget or weekly hours
+              together if you’re unsure. I’ll reply by email to find a time
+              for a 30-minute call.
+            </p>
+          </div>
+          <FractionalCtoInquiryForm />
+        </Container>
+      </section>
       <Structured
         data={{
           "@type": "ItemList",

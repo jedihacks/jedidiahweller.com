@@ -570,6 +570,15 @@ a {
   display: block;
   color: var(--black);
 }
+.cto-testimonial .quotes {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 48rem;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+.cto-testimonial figure {
+  border-left: 2px solid var(--accent);
+  padding-left: clamp(1rem, 3vw, 2rem);
+}
 .speaker-logos {
   margin: 4rem auto 0;
   width: 90%;

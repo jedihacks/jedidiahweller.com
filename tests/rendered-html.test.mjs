@@ -126,6 +126,30 @@ test("client logos use the short heading on both pages", async () => {
   }
 });
 
+test("www preserves campaign query parameters when redirecting to the apex", async () => {
+  const path = "/fractional-cto/?utm_source=google&utm_medium=cpc&utm_campaign=fractional_cto&utm_id=24667229506&gclid=test_%2D_id";
+  const response = await render("https://www.jedidiahweller.com" + path);
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get("location"), "https://jedidiahweller.com" + path);
+});
+
+test("CSP permits the Google Ads request and image fallback without opening all origins", async () => {
+  const response = await render("/fractional-cto/");
+  const policy = response.headers.get("content-security-policy") || "";
+  for (const directive of ["connect-src", "img-src"]) {
+    const rule = policy.split(";").map(v => v.trim()).find(v => v.startsWith(directive + " "));
+    for (const required of [
+      "https://pagead2.googlesyndication.com",
+      "https://www.google.com",
+      "https://*.google-analytics.com",
+      "https://analytics.google.com",
+      "https://*.analytics.google.com",
+    ]) assert.ok(rule?.split(" ").includes(required), required);
+    assert.doesNotMatch(rule, / (?:https:|\*)(?: |$)/);
+  }
+  assert.match(policy, /frame-ancestors 'self'/);
+});
+
 test("unknown pages are a real noindex 404 and legacy profile redirects", async () => {
   const missing = await render("/not-a-real-page/");
   assert.equal(missing.status, 404);
@@ -257,7 +281,11 @@ test("public routes, downloads and client code keep owner addresses private", as
       html.includes("https://www.linkedin.com/in/jedidiahweller/"),
       path,
     );
-    assert.ok(html.includes("https://calendar.app.google/"), path);
+    assert.equal(
+      /href="https:\/\/calendar\.app\.google\//.test(html),
+      path !== "/fractional-cto/",
+      path,
+    );
     for (const entry of html.matchAll(
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
     ))
@@ -348,7 +376,40 @@ test("contact paths, service schemas, and inquiry errors", async () => {
   assert.doesNotMatch(await response.text(), /@|mailto/i);
 });
 
-test("each contact path reaches a private inbox and repeated submissions are rate limited", async () => {
+test("the fractional CTO page keeps its headline and leads to a dedicated inquiry", async () => {
+  const html = await (await render("/fractional-cto/")).text();
+  assert.match(
+    html,
+    /Technology leadership for companies that need an experienced CTO on a fractional basis\./,
+  );
+  assert.match(html, /Chris Betz/);
+  assert.match(html, /\$5,000 a month/);
+  assert.equal([...html.matchAll(/id="cto-inquiry"/g)].length, 1);
+  assert.match(html, /href="(?:\/fractional-cto\/)?#cto-inquiry"/);
+  const form = html.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  for (const name of ["name", "email", "organization", "message", "monthlyBudget", "weeklyHours"]) {
+    const field = form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${name}"[^>]*>`));
+    assert.match(field?.[0] ?? "", /\brequired\b/, name);
+  }
+  assert.match(form, /Estimated hours per week/);
+  const budgetField = form.match(/<input\b[^>]*\bname="monthlyBudget"[^>]*>/);
+  assert.match(budgetField?.[0] ?? "", /\bmin="0\.01"/);
+  const hoursField = form.match(/<input\b[^>]*\bname="weeklyHours"[^>]*>/);
+  assert.match(hoursField?.[0] ?? "", /\bstep="0\.5"/);
+  for (const name of ["weeklyHours", "monthlyBudget"]) {
+    const option = form.match(new RegExp(`<input\\b(?=[^>]*type="checkbox")[^>]*name="${name}"[^>]*>`));
+    assert.match(option?.[0] ?? "", /\bvalue="unsure"/);
+  }
+  assert.equal([...form.matchAll(/Not sure yet/g)].length, 2);
+  assert.doesNotMatch(form, /type="radio"/);
+  const contactHtml = await (await render("/contact/")).text();
+  assert.doesNotMatch(contactHtml, /name="weeklyHours"/);
+});
+
+let initializedDb;
+async function testDatabase() {
+  if (initializedDb) return initializedDb;
   const db = await app.getD1Database("DB");
   const migrations = new URL("../drizzle/", import.meta.url);
   for (const file of (await readdir(migrations))
@@ -359,6 +420,33 @@ test("each contact path reaches a private inbox and repeated submissions are rat
       if (statement.trim()) await db.prepare(statement.trim()).run();
     }
   }
+  initializedDb = db;
+  return db;
+}
+
+test("privacy headers suppress metric writes even if browser scripts send an event", async () => {
+  const db = await testDatabase();
+  const post = (headers) =>
+    app.dispatchFetch("https://jedidiahweller.com/api/metrics/", {
+      method: "POST",
+      headers: { origin: "https://jedidiahweller.com", "Content-Type": "application/json", ...headers },
+      body: JSON.stringify({ event: "cto_form_start", path: "/fractional-cto/" }),
+    });
+  const total = async () => (await db
+    .prepare("SELECT COALESCE(SUM(count), 0) AS n FROM daily_metrics WHERE event='cto_form_start'")
+    .first()).n;
+  for (const headers of [{ "Sec-GPC": "1" }, { DNT: "1" }]) {
+    const response = await post(headers);
+    assert.equal(response.status, 204);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+  }
+  assert.equal(await total(), 0);
+  assert.equal((await post({})).status, 204);
+  assert.equal(await total(), 1);
+});
+
+test("each contact path reaches a private inbox and repeated submissions are rate limited", async () => {
+  const db = await testDatabase();
   const send = (kind) =>
     app.dispatchFetch("https://jedidiahweller.com/api/inquiry/", {
       method: "POST",
@@ -459,4 +547,77 @@ test("each contact path reaches a private inbox and repeated submissions are rat
   for (let i = 0; i < 2; i++)
     assert.equal((await queue(scriptKey, alerts[0].id)).status, 204);
   assert.deepEqual(await (await queue(scriptKey)).json(), alerts.slice(1));
+
+  const ctoAttribution = { utm_campaign: "fractional_cto", gclid: "test-click" };
+  for (const [privacyEnabled, unsure] of [[false, false], [true, false], [false, true]]) {
+    const response = await app.dispatchFetch(
+      "https://jedidiahweller.com/api/inquiry/",
+      {
+        method: "POST",
+        headers: {
+          origin: "https://jedidiahweller.com",
+          "Content-Type": "application/json",
+          "cf-connecting-ip": "192.0.2.21",
+          ...(privacyEnabled && { "Sec-GPC": "1" }),
+        },
+        body: JSON.stringify({
+          kind: "Fractional CTO",
+          name: "Test visitor",
+          email: "guest@example.com",
+          organization: "Example Company",
+          monthlyBudget: unsure ? "unsure" : "5500.25",
+          weeklyHours: unsure ? "unsure" : "12.5",
+          message: "Plan the next product release.",
+          attribution: ctoAttribution,
+        }),
+      },
+    );
+    const result = await response.json();
+    assert.equal(response.status, 201, JSON.stringify(result));
+    assert.deepEqual(Object.keys(result).sort(), ["id", "message"]);
+    const row = await db
+      .prepare("SELECT monthly_budget_cents,weekly_hours,attribution,message FROM inquiries WHERE id=?")
+      .bind(result.id)
+      .first();
+    assert.equal(row.monthly_budget_cents, unsure ? null : 550025);
+    assert.equal(row.weekly_hours, unsure ? null : 12.5);
+    assert.equal(row.message, "Plan the next product release.");
+    assert.deepEqual(
+      JSON.parse(row.attribution),
+      privacyEnabled ? null : ctoAttribution,
+    );
+    const alert = (await (await queue(scriptKey)).json()).find(
+      (inquiry) => inquiry.id === result.id,
+    );
+    assert.ok(alert);
+    assert.equal(alert.kind, "Fractional CTO");
+    assert.equal(
+      alert.message,
+      `Monthly budget (USD) — ${unsure ? "Not sure yet" : "$5,500.25"}\nEstimated hours per week — ${unsure ? "Not sure yet" : "12.5"}\n\n${row.message}`,
+    );
+    assert.doesNotMatch(JSON.stringify(alert), /test-click|gclid|utm_campaign/);
+    assert.ok(!Object.hasOwn(alert, "attribution"));
+  }
+});
+
+test("each CTO ad link has a distinct page, the right form and no booking bypass", async () => {
+  const titles = new Set();
+  const sitemap = await (await render("/sitemap.xml")).text();
+  for (const slug of ["engagements", "first-month", "experience", "inquiry"]) {
+    const path = "/fractional-cto/" + slug + "/";
+    const page = await render(path);
+    assert.equal(page.status, 200, path);
+    const html = await page.text();
+    const title = html.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1];
+    assert.ok(title, path);
+    titles.add(title);
+    assert.match(html, /noindex/);
+    assert.ok(!sitemap.includes(path));
+    assert.match(html, /id="cto-inquiry"/);
+    assert.match(html, /href="#cto-inquiry"/);
+    assert.match(html, /name="weeklyHours"/);
+    assert.match(html, /name="monthlyBudget"/);
+    assert.doesNotMatch(html, /href="(?:https:\/\/calendar\.app\.google|\/contact\/)/);
+  }
+  assert.equal(titles.size, 4);
 });

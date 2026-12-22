@@ -30,7 +30,13 @@ export async function POST(request: Request) {
       body.set(chunk, offset);
       offset += chunk.length;
     }
-    inquiry = parseInquiry(JSON.parse(new TextDecoder().decode(body)));
+    const allowAttribution =
+      request.headers.get("Sec-GPC") !== "1" &&
+      request.headers.get("DNT") !== "1";
+    inquiry = parseInquiry(
+      JSON.parse(new TextDecoder().decode(body)),
+      allowAttribution,
+    );
   } catch (error) {
     return reply(
       {
@@ -88,7 +94,10 @@ export async function POST(request: Request) {
     await db.batch([
       db
         .prepare(
-          "INSERT INTO inquiries (id,created_at,name,email,organization,kind,event_date,audience,message,notification_status) VALUES (?,?,?,?,?,?,?,?,?,'queued')",
+          `INSERT INTO inquiries (
+            id,created_at,name,email,organization,kind,event_date,audience,message,
+            monthly_budget_cents,weekly_hours,attribution,notification_status
+          ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'queued')`,
         )
         .bind(
           id,
@@ -100,6 +109,9 @@ export async function POST(request: Request) {
           inquiry.eventDate,
           inquiry.audience,
           inquiry.message,
+          inquiry.monthlyBudgetCents,
+          inquiry.weeklyHours,
+          inquiry.attribution ? JSON.stringify(inquiry.attribution) : null,
         ),
       db.prepare("DELETE FROM request_limits WHERE expires < ?").bind(now),
     ]);
