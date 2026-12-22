@@ -80,8 +80,9 @@ export default function PrivacyPage() {
             <p className="mt-3">
               Ad measurement is off by default. If you allow it, Google
               Analytics and Google Ads can use advertising cookies and validated
-              Google click identifiers on the fractional CTO pages to link ad
-              clicks to inquiries. Ad personalization stays off. The site keeps
+              Google click identifiers on the homepage, contact page and
+              fractional CTO pages to link ad clicks to inquiries.
+              Ad personalization stays off. The site keeps
               campaign details in your browser’s local storage for up to seven
               days of return-visit attribution. Expired details are ignored and
               removed on your next visit. Turning off ad measurement clears

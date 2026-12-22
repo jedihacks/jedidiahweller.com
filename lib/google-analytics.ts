@@ -65,7 +65,11 @@ export function analyticsAllowed() {
 }
 
 export function ctoPage(path: string) {
-  return /^\/fractional-cto(?:\/|$)/.test(path);
+  return (
+    path === "/" ||
+    /^\/contact\/?$/.test(path) ||
+    /^\/fractional-cto(?:\/|$)/.test(path)
+  );
 }
 
 function clearCampaign() {
@@ -101,7 +105,11 @@ export function setAnalyticsPreference(value: Choice, ads?: Choice) {
 
 export function watchPreferences(sync: () => void) {
   const storage = (event: StorageEvent) => {
-    if (event.key !== analyticsKey && event.key !== adsKey && event.key !== null)
+    if (
+      event.key !== analyticsKey &&
+      event.key !== adsKey &&
+      event.key !== null
+    )
       return;
     if (event.key !== adsKey) window.jediAnalyticsChoice = null;
     if (event.key !== analyticsKey) window.jediAdsChoice = null;

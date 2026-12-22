@@ -85,6 +85,7 @@ export const projects = [
     color: "#fff0dd",
     role: "Founder & Head of Product",
     result: "12,000+ learners",
+    homeResult: "Course setup, billing and publishing in one workflow",
     title: "A place to make your first expensive mistake",
     intro:
       "It’s hard to feel the cost of a bad hire in a lecture. In a simulation, you can watch the cash balance shrink and decide what to do next.",

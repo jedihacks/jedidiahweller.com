@@ -55,7 +55,7 @@ const pages = [
   ["/about/", "About Jedidiah Weller"],
   ["/ventures/", "Ventures — OpenForge, Startup Wars, and Summon Worlds"],
   ["/ventures/summon-worlds/", "Summon Worlds Case Study | Jedidiah Weller"],
-  ["/contact/", "Contact Jedidiah Weller | Consulting &amp; Speaking"],
+  ["/contact/", "Contact Jedidiah Weller | Fractional CTO"],
   ["/blog/", "Insights — AI, Product &amp; Engineering | Jedidiah Weller"],
   [
     "/blog/ai-llm-cost-comparison/",
@@ -64,6 +64,16 @@ const pages = [
   ["/measurement/", "Measurement &amp; Privacy Preferences | Jedidiah Weller"],
   ["/privacy/", "Privacy — Jedidiah Weller"],
 ];
+
+test("the homepage highlights client results and keeps learner counts in the case study", async () => {
+  const home = await (await render("/")).text();
+  const impact = home.match(/<section class="impact"[\s\S]*?<\/section>/)?.[0];
+  assert.match(impact, /Weekly bookings at Schedulicity<\/dt><dd>2<span>×/);
+  assert.match(home, /Course setup, billing and publishing in one workflow/);
+  assert.doesNotMatch(home, /12,000\+? learners|Learners on Startup Wars/i);
+  const study = await (await render("/ventures/startup-wars/")).text();
+  assert.match(study, /12,000\+ learners/);
+});
 
 test("canonical pages render one H1 with canonical metadata", async () => {
   for (const [path, title] of pages) {
@@ -95,7 +105,7 @@ test("canonical pages render one H1 with canonical metadata", async () => {
 
 test("the profile, byline and sharing cards use the local headshot", async () => {
   const article = "/blog/ai-llm-cost-comparison/";
-  for (const path of ["/", "/about/", article]) {
+  for (const path of ["/", "/about/", "/fractional-cto/", article]) {
     const html = await (await render(path)).text();
     const portrait = path === article ? "jedi-avatar" : "jedi-headshot";
     assert.match(
@@ -215,7 +225,7 @@ test("AI essay renders indexable content, formulas, canonical sharing, and autho
 
 test("inquiry and owner inbox expose honest receipt and protected access", async () => {
   const contact = await (await render("/contact/")).text();
-  assert.match(contact, /Send inquiry/);
+  assert.match(contact, /Send CTO inquiry/);
   assert.doesNotMatch(contact, /Prepare inquiry email/);
   const admin = await (await render("/admin/")).text();
   assert.match(admin, /Sign in with ChatGPT/);
@@ -283,7 +293,7 @@ test("public routes, downloads and client code keep owner addresses private", as
     );
     assert.equal(
       /href="https:\/\/calendar\.app\.google\//.test(html),
-      path !== "/fractional-cto/",
+      !["/", "/fractional-cto/", "/contact/"].includes(path),
       path,
     );
     for (const entry of html.matchAll(
@@ -328,12 +338,35 @@ test("public routes, downloads and client code keep owner addresses private", as
   }
 });
 
+test("homepage calls to action go straight to the CTO form on contact", async () => {
+  const home = await (await render("/")).text();
+  const buttons = [...home.matchAll(/<a\b[^>]*>Work With Me<\/a>/g)];
+  assert.equal(buttons.length, 3);
+  for (const [link] of buttons) assert.match(link, /href="\/contact\/"/);
+  const contact = await (await render("/contact/")).text();
+  const form = contact.match(/<form\b[\s\S]*?<\/form>/)?.[0];
+  assert.ok(form);
+  assert.match(form, /data-cto-inquiry="true"/);
+  assert.match(form, /<input\b(?=[^>]*checked)(?=[^>]*value="Fractional CTO")/);
+  assert.match(form, /What would you like to accomplish\?/);
+  assert.equal([...form.matchAll(/Not sure yet/g)].length, 2);
+  for (const field of ["name", "email", "organization", "message", "monthlyBudget", "weeklyHours"]) {
+    assert.match(form, new RegExp(`<(?:input|textarea)\\b(?=[^>]*name="${field}")(?=[^>]*required)`));
+  }
+  for (const topic of ["general", "hire", "speaking"]) {
+    const other = await (await render("/contact/?topic=" + topic)).text();
+    assert.match(other, /Send inquiry/);
+    assert.doesNotMatch(other, /data-cto-inquiry=|name="(?:monthlyBudget|weeklyHours)"/);
+  }
+});
+
 test("contact paths, service schemas, and inquiry errors", async () => {
   const hire = await (await render("/contact/")).text();
   for (const label of [
-    "Hire Me",
-    "Book Me to Speak",
-    "Get in Touch",
+    "Fractional CTO",
+    "Consulting",
+    "Speaking",
+    "Other",
     "Download my résumé",
     "Go Fractional",
   ])
@@ -376,12 +409,15 @@ test("contact paths, service schemas, and inquiry errors", async () => {
   assert.doesNotMatch(await response.text(), /@|mailto/i);
 });
 
-test("the fractional CTO page keeps its headline and leads to a dedicated inquiry", async () => {
+test("the fractional CTO hero pairs a short introduction with the homepage portrait and inquiry link", async () => {
   const html = await (await render("/fractional-cto/")).text();
-  assert.match(
-    html,
-    /Technology leadership for companies that need an experienced CTO on a fractional basis\./,
-  );
+  const hero = html.match(/<section class="hero dark">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /<h1>Fractional <span>CTO\.<\/span><\/h1>/);
+  assert.match(hero, /<img[^>]+src="\/media\/jedi-headshot\.webp"/);
+  assert.match(hero, /href="#cto-inquiry">Request a CTO Call<\/a>/);
+  const intro = hero.match(/<p class="hero-deck">([^<]+)<\/p>/)?.[1];
+  assert.ok(intro && intro.trim().split(/\s+/).length <= 18);
   assert.match(html, /Chris Betz/);
   assert.match(html, /\$5,000 a month/);
   assert.equal([...html.matchAll(/id="cto-inquiry"/g)].length, 1);
@@ -403,8 +439,6 @@ test("the fractional CTO page keeps its headline and leads to a dedicated inquir
   }
   assert.equal([...form.matchAll(/Not sure yet/g)].length, 2);
   assert.doesNotMatch(form, /type="radio"/);
-  const contactHtml = await (await render("/contact/")).text();
-  assert.doesNotMatch(contactHtml, /name="weeklyHours"/);
 });
 
 let initializedDb;

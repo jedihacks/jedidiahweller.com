@@ -268,6 +268,34 @@ test("CTO ad consent permits only current click identifiers and routes the lead 
   assert.equal(b.win["ga-disable-AW-803972020"], true);
 });
 
+test("a homepage ad visit carries attribution to contact without replaying the click", async (t) => {
+  const b = await analyticsBrowser(t);
+  b.location.pathname = "/";
+  b.location.search = campaign + "&gclid=Example_123";
+  b.startAnalytics("G-TEST");
+  assert.equal(b.saved.has("jedi-cto-campaign"), false);
+  assert.equal(b.readCampaignAttribution().gclid, undefined);
+  b.setAnalyticsPreference("yes", "yes");
+  b.startAnalytics("G-TEST");
+  assert.equal(b.commands().at(-1)[2].page_location, b.location.origin + "/?gclid=Example_123");
+  const stored = b.saved.get("jedi-cto-campaign");
+  assert.ok(stored);
+  b.location.pathname = "/contact/";
+  b.location.search = "";
+  b.startAnalytics("G-TEST");
+  assert.equal(b.commands().at(-1)[1], "AW-803972020");
+  assert.equal(b.saved.get("jedi-cto-campaign"), stored);
+  assert.equal(b.readCampaignAttribution().utm_id, "24667229506");
+  assert.equal(b.readCampaignAttribution().gclid, "Example_123");
+  b.sendAnalyticsEvent("fractional_cto_lead");
+  assert.deepEqual(b.commands().at(-1), ["event", "fractional_cto_lead", {
+    page_path: "/contact/", page_location: b.location.origin + "/contact/",
+    page_referrer: "https://example.com/", send_to: "G-TEST",
+  }]);
+  b.setAnalyticsPreference("yes", "no");
+  assert.equal(b.readCampaignAttribution(), undefined);
+});
+
 test("CTO labels survive a clean URL, while legacy duplicates and untrusted fields are rejected", async (t) => {
   const b = await analyticsBrowser(t);
   b.location.search = campaign + "&agency=215-marketing&utm_source=&utm_medium=&utm_campaign=&utm_content=&utm_term=";

@@ -7,7 +7,6 @@ import {
   Logos,
   VideoEmbed,
   SpeakerLogos,
-  Cta,
 } from "@/components/site";
 import { ProjectGrid, CompanyList } from "@/components/site/projects";
 import { portfolio } from "@/lib/projects";
@@ -29,7 +28,7 @@ export const metadata = pageMetadata(
 const impact = [
   ["20M", "+", "Users served across products"],
   ["~80", "%", "Internal workflows automated"],
-  ["12,000", "+", "Learners on Startup Wars"],
+  ["2", "×", "Weekly bookings at Schedulicity"],
   ["12", " Years", "Leading software teams"],
 ];
 const quotes = [
@@ -65,7 +64,7 @@ export default function Home() {
               automate work with AI.
             </p>
             <div className="actions">
-              <ButtonLink href="/fractional-cto/">Work With Me</ButtonLink>
+              <ButtonLink href="/contact/">Work With Me</ButtonLink>
               <ButtonLink href="/work/" secondary>
                 Explore My Work
               </ButtonLink>
@@ -251,7 +250,17 @@ export default function Home() {
           </ButtonLink>
         </Container>
       </section>
-      <Cta />
+      <section className="band dark closing">
+        <Container className="split">
+          <div>
+            <Heading label="Let’s talk">Need a fractional CTO?</Heading>
+            <p>Tell me where your team needs help.</p>
+          </div>
+          <div className="actions">
+            <ButtonLink href="/contact/">Work With Me</ButtonLink>
+          </div>
+        </Container>
+      </section>
     </main>
   );
 }

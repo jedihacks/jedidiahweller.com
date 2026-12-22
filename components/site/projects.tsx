@@ -48,7 +48,7 @@ export function CompanyList({ full = false }: { full?: boolean }) {
           </Link>
           <div>
             {full && <p>{p.build}</p>}
-            <strong>{p.result}</strong>
+            <strong>{full ? p.result : (p.homeResult ?? p.result)}</strong>
           </div>
           <Link
             className="text-link"

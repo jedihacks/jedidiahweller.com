@@ -11,20 +11,26 @@ import { linkedIn } from "@/lib/site-content";
 import { trackEvent } from "./measurement";
 
 const topics = {
+  cto: {
+    label: "Fractional CTO",
+    kind: fractionalCtoInquiryKind,
+    prompt: "What would you like to accomplish?",
+    examples: undefined,
+  },
   hire: {
-    label: "Hire Me",
+    label: "Consulting",
     kind: "Consulting",
     prompt: "What are you building, and where do you need help?",
     examples: "Tell me about your team, timing and the decision you’re facing.",
   },
   speaking: {
-    label: "Book Me to Speak",
+    label: "Speaking",
     kind: "Speaking engagement",
     prompt: "What would you like your audience to take away?",
     examples: "Tell me about the event, session format and goals.",
   },
   general: {
-    label: "Get in Touch",
+    label: "Other",
     kind: "Collaboration",
     prompt: "How can I help?",
     examples: "Share an idea, an introduction or a question.",
@@ -32,7 +38,7 @@ const topics = {
 };
 type Topic = keyof typeof topics;
 export function FractionalCtoInquiryForm() {
-  return <InquiryForm initialTopic="hire" fractionalCto />;
+  return <InquiryForm initialTopic="cto" />;
 }
 
 function EstimateField({
@@ -80,10 +86,10 @@ function EstimateField({
 
 export function InquiryForm({
   initialTopic,
-  fractionalCto = false,
+  showTopics = false,
 }: {
   initialTopic: Topic;
-  fractionalCto?: boolean;
+  showTopics?: boolean;
 }) {
   const [topic, setTopic] = useState<Topic>(initialTopic);
   const [error, setError] = useState("");
@@ -91,6 +97,7 @@ export function InquiryForm({
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const current = topics[topic];
+  const fractionalCto = topic === "cto";
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current) return;
@@ -153,6 +160,7 @@ export function InquiryForm({
       </div>
       {!receipt && (
         <form
+          data-cto-inquiry={fractionalCto || undefined}
           onSubmit={submit}
           method="post"
           action="/api/inquiry/"
@@ -160,11 +168,11 @@ export function InquiryForm({
         >
           <fieldset disabled={busy}>
             <legend className="sr-only">
-              {fractionalCto
-                ? "Fractional CTO inquiry"
-                : "What would you like to do?"}
+              {showTopics
+                ? "What would you like to do?"
+                : "Fractional CTO inquiry"}
             </legend>
-            {!fractionalCto && (
+            {showTopics && (
               <div className="topics">
                 {(Object.keys(topics) as Topic[]).map((key) => (
                   <label key={key}>
@@ -246,15 +254,13 @@ export function InquiryForm({
               </label>
             </div>
             <label className="field-label">
-              {fractionalCto
-                ? "What would you like to accomplish?"
-                : current.prompt}
+              {current.prompt}
               <textarea
                 name="message"
-                placeholder={fractionalCto ? undefined : current.examples}
+                placeholder={current.examples}
                 required
                 maxLength={6000}
-                rows={5}
+                rows={showTopics ? 4 : 5}
               />
             </label>
             <p className="text-sm">
